@@ -42,9 +42,12 @@ test('server isolates files, limits public requests and handles exhausted or una
   let mode='ok',sent;
   process.env.VERCEL='1';
   delete process.env.OPENAI_API_KEY;
+  delete process.env.ChatGPT_API_Key;
   delete process.env.MATH_READER_AI;
+  let authorization;
   t.mock.method(globalThis,'fetch',async (endpoint,options)=>{
     assert.equal(endpoint,'https://api.openai.com/v1/responses');
+    authorization=options.headers.Authorization;
     sent=JSON.parse(options.body);
     if(mode==='timeout') throw new DOMException('timeout','TimeoutError');
     if(mode==='quota') return Response.json({error:{code:'insufficient_quota',message:'private provider message'}},{status:429});
@@ -61,8 +64,13 @@ test('server isolates files, limits public requests and handles exhausted or una
   assert.equal((await post({...body,model:'arbitrary'})).status,400);
   assert.equal((await post({...body,question:'x'.repeat(60000)})).status,400);
   assert.deepEqual(await (await post()).json(),{error:demoMessage});
+  process.env.ChatGPT_API_Key=' test-legacy ';
+  assert.deepEqual(await (await real(url+'/api/tutor')).json(),{available:true});
+  assert.deepEqual(await (await post()).json(),{reply:'A brief reply.'});
+  assert.equal(authorization,'Bearer test-legacy');
   process.env.OPENAI_API_KEY='test-placeholder';
   assert.deepEqual(await (await post()).json(),{reply:'A brief reply.'});
+  assert.equal(authorization,'Bearer test-placeholder');
   assert.equal(sent.model,'gpt-6.2-sol');
   assert.equal(sent.store,false);
   assert.ok(sent.input[0].content[1].image_url.startsWith('data:image/png;base64,'));

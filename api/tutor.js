@@ -70,7 +70,7 @@ async function buildRequest(body,scenario) {
 export default async function tutor(req,res) {
   const hosted=process.env.VERCEL==='1' || !/^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host||'');
   const unavailable=()=>send(res,503,{error:hosted?demoMessage:localMessage});
-  const key=process.env.OPENAI_API_KEY?.trim();
+  const key=process.env.OPENAI_API_KEY?.trim() || (hosted && process.env.ChatGPT_API_Key?.trim());
   const enabled=!!key && process.env.MATH_READER_AI!=='off';
   if(req.method==='GET') return send(res,200,{available:enabled});
   if(req.method!=='POST') return send(res,405,{error:'Use POST.'});
@@ -93,7 +93,14 @@ export default async function tutor(req,res) {
       method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
       body:JSON.stringify(await buildRequest(body,scenario)),signal:AbortSignal.timeout(45000)
     });
-    if(!response.ok) return unavailable();
+    if(!response.ok) {
+      // Keep provider details out of the client and never log prompts or credentials.
+      const {error}=await response.json().catch(()=>({}));
+      const known=['invalid_api_key','insufficient_quota','model_not_found','rate_limit_exceeded',
+        'unsupported_parameter','unsupported_value','invalid_value','billing_hard_limit_reached'];
+      console.warn('Tutor provider',body.model,response.status,known.includes(error?.code)?error.code:'request failed');
+      return unavailable();
+    }
     const result=await response.json();
     const reply=result.output?.flatMap(item=>item.type==='message'?item.content:[])
       .filter(part=>part?.type==='output_text').map(part=>part.text).join('\n').trim();
