@@ -1,6 +1,6 @@
 import {bindAnalyzer,renderMath} from './math-analyzer.mjs';
 
-export function bindQuickTour({firstVisit}) {
+export function bindQuickTour() {
   const byId=id=>document.getElementById(id);
   const start=byId('tourStart'),dialog=byId('tourHighlight'),tip=byId('tourScenarios');
   const select=byId('roundSelect'),example=byId('tourExample'),practice=byId('tourPractice');
@@ -68,12 +68,13 @@ export function bindQuickTour({firstVisit}) {
       if (!tip.hidden && !event.target.closest('.scenario-name,#tourScenarios')) hideTip();
     });
   }
-  // The reader already remembers the last scenario across visits, including deep links.
-  if (firstVisit) {
-    try {
-      if (sessionStorage.getItem('math-reader.tour')) return;
-      sessionStorage.setItem('math-reader.tour','seen');
-    } catch { return; } // With storage blocked, leave the tour available on demand.
-    showPractice();
+  // Open once per tab, independent of the last lesson saved in this browser.
+  try {
+    if (sessionStorage.getItem('math-reader.tour')) return;
+    sessionStorage.setItem('math-reader.tour','seen');
+  } catch {
+    // Scenario changes reload the page, so don't interrupt those when storage is blocked.
+    if (performance.getEntriesByType('navigation')[0]?.type!=='navigate') return;
   }
+  showPractice();
 }

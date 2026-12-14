@@ -1,5 +1,6 @@
 // Optional UI tests. The tutor is stubbed so these never spend API credits.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {once} from 'node:events';
 import {readerServer} from '../server.mjs';
@@ -11,7 +12,8 @@ await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
 try {
-  const page=await browser.newPage({viewport:{width:1344,height:895},permissions:['clipboard-read','clipboard-write']});
+  const context=await browser.newContext({viewport:{width:1344,height:895},permissions:['clipboard-read','clipboard-write']});
+  const page=await context.newPage();
   const errors=[],sent=[];
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
@@ -117,7 +119,30 @@ try {
   await page.locator('#board').evaluate(n=>n.scrollTop=0);
   await shot('dictionary');
   await page.click('#defineToggle');
-  await page.click('#concrete');
+  // Follow the actual README link with Abstract saved for this scenario.
+  const readme=await readFile(new URL('../README.md',import.meta.url),'utf8');
+  const experiment=new URL(readme.match(/Run an experiment\..*?\]\((https:[^)]+)\)/)[1]);
+  assert.equal(experiment.hash,'#'+gameId+'/belief-state-mdps/concrete');
+  await page.goto(origin+'/'+experiment.hash);
+  await page.waitForSelector('[data-observe="11"]');
+  assert.equal(await page.getAttribute('#concrete','aria-pressed'),'true');
+  await page.click('#abstract');
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.getAttribute('#abstract','aria-pressed'),'true');
+  assert.ok(await page.isHidden('#tourHighlight'));
+  // A new tab shares the saved lesson, but should still offer both steps.
+  const returning=await context.newPage();
+  returning.setDefaultTimeout(5000);
+  await returning.goto(origin+'/'+experiment.hash);
+  await returning.waitForSelector('#tourHighlight[open]');
+  await returning.click('#tourNext');
+  assert.ok(await returning.isVisible('#tourScenarios'));
+  await returning.click('#tourDone');
+  assert.equal(await returning.inputValue('#roundSelect'),'belief-state-mdps');
+  assert.ok(await returning.isVisible('[data-observe="11"]'));
+  await returning.close();
+  await page.goto('about:blank');
+  await page.goto(origin+'/'+experiment.hash);
   await page.click('[data-observe="11"]');
   await page.click('.belief-card [data-alias="mean-1"]');
   await page.fill('#question','Why did only the blue curve change?');

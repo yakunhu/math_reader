@@ -16,7 +16,7 @@ Start in **Abstract**. Click a symbol to highlight its matches, or drag across s
 2. **Switch to Concrete.** Adjust inputs and see the arithmetic update. Click a number to trace it back to its abstract symbol.
 3. **Follow semantic links.** Select a linked phrase, image detail, formula or control to highlight the same concept across the page.
 4. **Trace a derivation.** Follow the arrows between equations and open the cited page to check a step.
-5. **Run an experiment.** Record successes and failures in [Belief state MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025/belief-state-mdps) and compare the two probability curves.
+5. **Run an experiment.** Record successes and failures in [1.2.6 Belief state MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025/belief-state-mdps/concrete) and compare the two probability curves.
 6. **Use the dictionary.** Select words in the lesson, a definition or an AI reply to ask what they mean in context.
 7. **Ask AI.** Ask about the selected expression and current values. Use **Compress** to shorten the explanation.
 8. **Keep notes.** **Add note** saves the question and answer together. Edit Markdown and LaTeX, then click away to render them. Notes stay in this browser, separately for each scenario.

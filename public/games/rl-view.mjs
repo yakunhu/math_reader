@@ -16,8 +16,7 @@ const requested=()=>byScenario.get(location.hash.split('/')[1]);
 function lastScenario() {
   try {return byScenario.get(localStorage.getItem('arcade.math.last.'+gameId));} catch {}
 }
-const previousScenario=lastScenario();
-const scenario=requested() || previousScenario || scenarios[0];
+const scenario=requested() || lastScenario() || scenarios[0];
 const {scenarioId,title,source,example,equations,glossary,controls,defaults,evaluate,workedLines,groupedRole,optimum}=scenario;
 const episodic=scenarioId==='episodic-vs-continual-tasks';
 const customExample={
@@ -35,9 +34,17 @@ const allSources=bookSources.includes(example)?bookSources:[...bookSources,examp
 const eqMeta=new Map(equations.map(eq=>[eq.id,eq]));
 const locationOf=id=>id==='p15'?'Derived · p. 15':eqMeta.get(id)?.badge || 'Equation '+id;
 const scenarioURL=id=>'#'+gameId+'/'+id;
+// A shared example can specify a mode. Ordinary scenario links use the reader's saved choice.
+function linkedMode() {
+  const path=scenarioURL(scenarioId);
+  if (location.hash===path+'/concrete') return true;
+  if (location.hash===path+'/abstract') return false;
+}
 // A new document gives each scenario its own selection, pending requests and notebook.
 window.addEventListener('hashchange',()=>{
-  if (requested() && requested()!==scenario) location.reload();
+  if (requested() && requested()!==scenario) return location.reload();
+  const mode=linkedMode();
+  if (mode!==undefined && mode!==concrete) setMode(mode);
 });
 
 const $ = id=>document.getElementById(id);
@@ -77,7 +84,7 @@ const key='arcade.math.'+gameId+'.'+scenarioId;
 const settings = (()=>{
   try {return JSON.parse(localStorage.getItem(key)) || {};} catch {return {};}
 })();
-let concrete=settings.concrete ?? scenario.defaultConcrete ?? false;
+let concrete=linkedMode() ?? settings.concrete ?? scenario.defaultConcrete ?? false;
 let expanded=settings.expanded===true;
 let destination;
 try {
@@ -797,6 +804,10 @@ function restoreSelection(saved) {
 function setMode(next) {
   if (selection!==undefined) lastSelections.set(concrete,selection);
   concrete=next;
+  const mode=linkedMode();
+  if (mode!==undefined && mode!==next) {
+    history.replaceState(history.state,'',scenarioURL(scenarioId)+(next?'/concrete':'/abstract'));
+  }
   $('abstract').setAttribute('aria-pressed',String(!next));
   $('concrete').setAttribute('aria-pressed',String(next));
   showMathMode(next,$('symbolic'),$('worked'),$('inputs'));
@@ -935,4 +946,4 @@ rememberArcadePanels('arcade.math.panels',()=>({
   openAsk(saved.ask);
 },()=>scenario===scenarios[0]?gameId:gameId+'/'+scenarioId);
 if (destination && eqRows.has(destination.eq)) jump(destination.eq);
-bindQuickTour({firstVisit:!previousScenario});
+bindQuickTour();
