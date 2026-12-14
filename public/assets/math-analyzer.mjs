@@ -230,6 +230,8 @@ export function renderMath(host, latex, {id='', links=[], interactive=true,roles
   if (roles && roles.length!==parsed.tokens.length) throw Error('Incomplete mapping for '+id);
   parsed.roles=roles;
   const math = element('math');
+  // Gaps and MathML containers need the same touch behavior as the glyphs.
+  if (interactive) math.style.touchAction='pinch-zoom';
   math.setAttribute('display','block');
   math.setAttribute('aria-label',latex);
   math.dataset.formula = id;
@@ -440,14 +442,46 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
     if (start<0) throw Error('Unknown phrase target '+latex+' in '+math.dataset.formula);
     commit(glyphs[start],glyphs[start+tokens.length-1],true,phrase);
   }
-  function point(event) {
-    const hit = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-symbol]');
-    return hit && root.contains(hit) ? hit : null;
+  let contact;
+  function point(event,starting=false) {
+    const {clientX:x,clientY:y}=event;
+    const target=doc.elementFromPoint(x,y);
+    const hit=target?.closest('[data-symbol]');
+    if (hit && root.contains(hit)) return hit;
+    if (event.pointerType!=='touch') return null;
+    // Mobile browsers may retarget a touch to a neighbouring button. Resolve
+    // the actual contact first, then bridge small gaps within this formula.
+    const math=target?.closest('math') || (starting ?
+      event.target.closest('math') || target?.closest('.formula')?.querySelector('math') :
+      anchor.closest('math'));
+    if (!math || !root.contains(math)) return null;
+    let nearest=null,best=Infinity;
+    for (const glyph of math.querySelectorAll('[data-symbol]')) {
+      const r=glyph.getBoundingClientRect();
+      const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);
+      // A finger can drift vertically while following a row of small indices.
+      const distance=dx*2+dy;
+      if (dx<=12 && dy<=16 && distance<best) {
+        nearest=glyph;
+        best=distance;
+      }
+    }
+    return nearest;
+  }
+  function endpoint(e) {
+    // A slight wobble on a tiny subscript is still a tap.
+    if (contact && Math.hypot(e.clientX-contact.x,e.clientY-contact.y)<5) return anchor;
+    contact=null;
+    return point(e) || last;
   }
   root.addEventListener('pointerdown',e=>{
-    const hit = e.target.closest('[data-symbol]');
-    if (!hit || e.button !== 0 || !e.isPrimary) return;
+    if (e.button!==0 || !e.isPrimary) return;
+    const touch=e.pointerType==='touch';
+    const hit=touch ? point(e,true) : e.target.closest('[data-symbol]');
+    if (!hit) return;
     e.preventDefault();
+    awayStart=null;
+    contact=touch ? {x:e.clientX,y:e.clientY} : null;
     pointer = e.pointerId;
     root.setPointerCapture(pointer);
     anchor = last = hit;
@@ -455,20 +489,23 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
   });
   root.addEventListener('pointermove',e=>{
     if (pointer !== e.pointerId) return;
-    const hit = point(e);
-    if (hit && hit !== last) range(anchor,last=hit);
+    const hit = endpoint(e);
+    if (hit !== last) range(anchor,last=hit);
   });
   root.addEventListener('pointerup',e=>{
     if (pointer !== e.pointerId) return;
     pointer = undefined;
-    commit(anchor,point(e) || last);
+    commit(anchor,endpoint(e));
   });
-  root.addEventListener('lostpointercapture',e=>{
+  function cancel(e) {
     if (pointer !== e.pointerId) return;
     pointer = undefined;
-    if (selected) restore(selected);
+    // Only the live highlight changed. Keep the previous reply and any request.
+    if (selected) restore(selected,true);
     else clear();
-  });
+  }
+  root.addEventListener('pointercancel',cancel);
+  root.addEventListener('lostpointercapture',cancel);
   root.addEventListener('contextmenu',e=>{if (e.target.closest('[data-symbol]')) e.preventDefault();});
   root.addEventListener('keydown',e=>{
     const hit = e.target.closest('[data-symbol],.math-term');
@@ -494,12 +531,13 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
     const hit = e.target.closest('[data-symbol]');
     if (hit && e.detail===0 && !e.pointerType) commit(hit,hit);
   });
-  function restore(saved) {
+  function restore(saved,highlightOnly=false) {
     const at = (id,index)=>all().find(m=>m.dataset.formula === id)?.querySelector('[data-index="'+index+'"]');
     const a = saved?.chunks[0], b = saved?.chunks.at(-1);
     const start = a && at(a.id,a.from), end = b && at(b.id,b.to);
     if (!start || !end || start.closest(unavailable) || end.closest(unavailable)) return false;
-    commit(start,end,false,saved.phrase);
+    if (highlightOnly) range(start,end,saved.phrase);
+    else commit(start,end,false,saved.phrase);
     return true;
   }
   return {clear,restore,selectPhrase,select:(glyph,manual=false,phrase)=>commit(glyph,glyph,manual,phrase),current:()=>selected};

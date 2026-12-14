@@ -6,6 +6,7 @@ import {once} from 'node:events';
 import {readerServer} from '../server.mjs';
 import {gameId,scenarios} from '../public/games/rl-scenarios.mjs';
 import {demoMessage} from '../public/assets/availability.mjs';
+import {checkMobile} from './mobile.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE||'playwright');
 const server=readerServer().listen(0,'127.0.0.1');
 await once(server,'listening');
@@ -240,6 +241,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
+  await checkMobile(browser,origin);
   console.log('Quick tour, all nine scenarios, mobile layouts, semantic links, notes, tutor, dictionary and demo fallback passed.');
 } finally {
   await browser.close();

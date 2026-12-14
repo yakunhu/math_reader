@@ -1,4 +1,4 @@
-import {bindAnalyzer,renderMath} from './math-analyzer.mjs';
+import {bindAnalyzer,bindTapAfterDrag,renderMath} from './math-analyzer.mjs';
 import {tourExample} from '../games/rl-scenarios.mjs';
 
 const {scenario,equation}=tourExample;
@@ -20,6 +20,7 @@ export function bindQuickTour(explainSelection) {
   const heading=byId('tourHeading'),instructions=byId('tourInstructions'),feedback=byId('tourFeedback');
   const focus=element=>element.focus({preventScroll:true});
   const touch=matchMedia('(pointer: coarse)').matches;
+  for (const button of dialog.querySelectorAll('button')) bindTapAfterDrag(button);
   if (touch) {
     byId('tourChooseText').textContent='Tap the title or the down arrow above, then choose another section from the list.';
   }

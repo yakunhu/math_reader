@@ -30,7 +30,7 @@ body:has(#tourHighlight[open]) {overflow:hidden}
   background:#ecf5ee;border:1px solid #c7ded3;border-radius:11px;padding:14px 10px;
   user-select:none;-webkit-user-select:none
 }
-#tourExample {width:min(100%,336px);min-width:0;font-size:clamp(23px,7.3vw,32px);touch-action:none}
+#tourExample {width:min(100%,336px);min-width:0;font-size:clamp(23px,7.3vw,32px);touch-action:pinch-zoom}
 #tourExample math {display:block;width:100%;padding:0}
 #tourExample mrow {
   display:grid;grid-template-columns:1.6fr .8fr 1.6fr .8fr 1.2fr 1.4fr .7fr 1.6fr .65fr 1fr .65fr

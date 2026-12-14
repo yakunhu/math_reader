@@ -376,7 +376,7 @@ async function checkAnalyzerSelections(prob, value) {
       slider.oninput=draw;
       const description=document.querySelector("output");
       description.setAttribute("data-keep-selection","");
-      const analyzer=bindAnalyzer(board,{inputs,onClear(){
+      const analyzer=bindAnalyzer(board,{inputs,explain(){},onClear(){
         description.textContent="";
         renderMathType(description,"","");
       },inspect:({chunks,keys,phrase,latex})=>{
@@ -409,6 +409,15 @@ async function checkAnalyzerSelections(prob, value) {
       const expected=initial ? ["Type","Function","Number","probability"] : ["Type","Function","Number"];
       assert.deepEqual(await page.locator("output + .element-type span").allTextContents(),expected);
     }
+    // A touch drag can finish just above a symbol while crossing the row.
+    const gesture=await page.context().newCDPSession(page);
+    const equation=page.locator('math[data-formula="belief"] [data-symbol]');
+    const [startBox,endBox]=await Promise.all([equation.first().boundingBox(),equation.nth(3).boundingBox()]);
+    for (const [type,touchPoints] of [
+      ["touchStart",[{x:startBox.x+startBox.width/2,y:startBox.y+startBox.height/2}]],
+      ["touchMove",[{x:endBox.x+endBox.width/2,y:endBox.y-6}]],["touchEnd",[]]
+    ]) await gesture.send("Input.dispatchTouchEvent",{type,touchPoints});
+    assert.equal(await page.evaluate(()=>window.readSelection()?.latex),"b=p(");
     await page.locator('main [data-symbol="b"]').click();
     assert.deepEqual(await page.locator("output + .element-type span").allTextContents(),
       ["Type","Variable","State","Belief state","Distribution"]);

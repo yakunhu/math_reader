@@ -50,7 +50,7 @@ p {font-size:14px;line-height:1.5;margin:0}
 .ref:hover,.legend button:hover {text-decoration:underline;text-underline-offset:3px}
 .formula {font-size:clamp(21px,1.7vw,27px);padding:8px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c8d4ca transparent}
 math {font-family:'Cambria Math',math;font-size:inherit;white-space:nowrap;color:#102e38;line-height:normal;width:max-content;margin:0 auto;padding:1px 2px;user-select:none;-webkit-user-select:none}
-math [data-symbol] {cursor:pointer;touch-action:none;border-radius:.11em;transition:background-color .09s;user-select:none}
+math [data-symbol] {cursor:pointer;touch-action:pinch-zoom;-webkit-touch-callout:none;border-radius:.11em;transition:background-color .09s;user-select:none}
 math [data-link=path],math [data-link=return],math [data-link=belief],math [data-link=prediction],math [data-link=transition] {color:#00634d;background:#d6f2e5}
 math [data-link=value],math [data-link=discount],math [data-link=signal] {color:#503892;background:#eae5fa}
 math [data-link=parameter],math [data-link=weight] {color:#804a1f;background:#fbeacb}
