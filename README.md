@@ -2,7 +2,9 @@
 
 [**Open the Vercel demo**](https://math-reader-gamma.vercel.app) · [Download ZIP](https://github.com/yakunhu/math_reader/archive/refs/heads/main.zip) · [Games skill](skills/games/SKILL.md)
 
-Read an equation, see what each symbol means, then change a number and watch what happens. The demo includes one game, **RL Murphy ’25**, with nine interactive scenarios covering sections 1.1.1–1.2.6.
+Read an equation, see what each symbol means, then change a number and watch what happens.
+
+**RL Murphy ’25** turns sections 1.1.1–1.2.6 of Kevin P. Murphy’s [*Reinforcement Learning: An Overview*](https://arxiv.org/pdf/2412.05265v5#page=13) (pp. 13–21) into nine interactive scenarios.
 
 Try [Goal-conditioned MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025/goal-conditioned-mdps). Switch to **Concrete**, click the windmill pin, then **Move right**. What happens to the two rewards?
 
