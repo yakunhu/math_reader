@@ -6,8 +6,6 @@ Read an equation, see what each symbol means, then change a number and watch wha
 
 **RL Murphy ’25** turns sections 1.1.1–1.2.6 of Kevin P. Murphy’s [*Reinforcement Learning: An Overview*](https://arxiv.org/pdf/2412.05265v5#page=13) (pp. 13–21) into nine interactive scenarios.
 
-Start in **Abstract**. Click a symbol to highlight its matches, or drag across several symbols to ask about an expression. Open the scenario title dropdown to switch sections. You can replay the **Quick tour** from the header.
-
 ![Abstract mode highlights the belief state across equations and explains it in the side panel](docs/equations.png)
 
 ## Eight things to try
