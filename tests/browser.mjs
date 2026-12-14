@@ -37,6 +37,50 @@ try {
     assert.equal(await page.inputValue('#roundSelect'),s.scenarioId);
     if(mode) await page.click('#'+mode);
   };
+  // Use the actual gestures and the same dropdown a reader uses outside the tour.
+  await open(0);
+  await page.waitForSelector('#tourHighlight[open]');
+  const glyph=i=>page.locator('#tourExample [data-index="'+i+'"]');
+  const center=async locator=>{
+    const {x,y,width,height}=await locator.boundingBox();
+    return [x+width/2,y+height/2];
+  };
+  await glyph(0).click();
+  assert.equal(await page.locator('#tourExample [aria-pressed="true"]').count(),2);
+  await page.mouse.move(...await center(glyph(0)));
+  await page.mouse.down();
+  await page.mouse.move(...await center(glyph(2)),{steps:8});
+  await page.mouse.up();
+  assert.equal(await page.locator('#tourExample .origin').count(),3);
+  assert.match(await page.innerText('#tourFeedback'),/x \+ y/);
+  await shot('tour');
+  await page.click('#tourNext');
+  assert.ok(await page.isVisible('#tourScenarios'));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'roundSelect');
+  await page.click('#tourBack');
+  await page.click('#tourNext');
+  await page.selectOption('#roundSelect',scenarios[5].scenarioId);
+  await page.waitForSelector('[data-eq="'+scenarios[5].equations[0].id+'"]',{state:'attached'});
+  assert.equal(await page.inputValue('#roundSelect'),scenarios[5].scenarioId);
+  assert.ok(await page.isHidden('#tourScenarios'));
+  assert.ok(await page.isHidden('#tourHighlight'));
+  await page.click('#tourStart');
+  await page.click('#tourSkip');
+  await page.reload({waitUntil:'networkidle'});
+  assert.ok(await page.isHidden('#tourHighlight'));
+  await page.click('#tourStart');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isHidden('#tourHighlight'));
+  assert.equal(sent.length,0);
+  // A real lesson drag still asks the tutor, even after a practice drag.
+  const terms=page.locator('#equations math').first().locator('[data-symbol]');
+  await page.mouse.move(...await center(terms.nth(0)));
+  await page.mouse.down();
+  await page.mouse.move(...await center(terms.nth(2)),{steps:8});
+  await page.mouse.up();
+  await page.waitForSelector('[data-add-note=selection]:visible');
+  assert.equal(sent.at(-1).context.kind,'selection');
+  assert.equal(sent.at(-1).context.selection.keys.length,3);
   for(let i=0;i<scenarios.length;i++) {
     await open(i,'abstract');
     assert.equal(await page.locator('#roundSelect option').count(),9);
@@ -101,6 +145,12 @@ try {
   await page.click('[data-play=bridge]');
   assert.match(await page.innerText('.wind-status'),/Bridge taken/);
   await page.setViewportSize({width:375,height:812});
+  await page.click('#tourStart');
+  await page.click('#tourNext');
+  const tip=await page.locator('#tourScenarios').boundingBox();
+  assert.ok(tip.x>=0 && tip.x+tip.width<=375);
+  await page.click('#tourDone');
+  assert.ok(await page.isHidden('#tourScenarios'));
   for(let i=0;i<scenarios.length;i++) {
     await open(i);
     for(const mode of ['abstract','concrete']) {
@@ -109,7 +159,7 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('All nine scenarios, mobile layouts, semantic links, notes, tutor, dictionary and demo fallback passed.');
+  console.log('Quick tour, all nine scenarios, mobile layouts, semantic links, notes, tutor, dictionary and demo fallback passed.');
 } finally {
   await browser.close();
   server.close();

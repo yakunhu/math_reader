@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/math-notes.css">
   <link rel="stylesheet" href="assets/notes-emoji.css">
   <link rel="stylesheet" href="games/rl-murphy.css">
+  <link rel="stylesheet" href="assets/quick-tour.css">
 </head>
 <body>
 <div class="app-shell">
@@ -20,10 +21,16 @@
           <a href="#rl-murphy-2025/maximum-expected-utility" class="method-button game-tab is-active" aria-current="page" data-game="rl-murphy-2025">RL Murphy '25</a>
         </div>
       </nav>
-      <a class="book" id="book" target="_blank" rel="noopener">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
-        <span>Murphy · pp. 13–14</span><span aria-hidden="true">↗</span>
-      </a>
+      <div class="top-actions">
+        <button id="tourStart" type="button" aria-label="Quick tour" title="Quick tour" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.7 2.7 0 1 1 4.1 2.3c-1 .6-1.4 1.1-1.4 2.1M12 17h.01"/></svg>
+          <span>Quick tour</span>
+        </button>
+        <a class="book" id="book" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+          <span>Murphy · pp. 13–14</span><span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </header>
   <main class="arcade-play">
@@ -32,6 +39,15 @@
         <div class="eyebrow">Math Analyzer</div>
         <div class="scenario-controls">
           <label class="scenario-name" for="roundSelect"><select id="roundSelect" aria-label="Scenarios"></select></label>
+          <section id="tourScenarios" class="tour-card" aria-labelledby="tourChoose" data-keep-selection hidden>
+            <div class="tour-step">Quick tour · 2 of 2</div>
+            <h2 id="tourChoose">Switch scenarios</h2>
+            <p id="tourChooseText" data-game-prose>Click the title or the down arrow above, then choose another section from the dropdown.</p>
+            <div class="tour-actions">
+              <button id="tourBack" type="button">Back</button>
+              <button id="tourDone" class="tour-primary" type="button">Got it</button>
+            </div>
+          </section>
           <button id="searchToggle" class="scenario-search-button" aria-label="Search equations" aria-expanded="false" aria-controls="searchForm">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
           </button>
@@ -112,6 +128,22 @@
     <a class="return" href="#board">↑ Equations</a>
   </footer>
 </div>
+<dialog id="tourHighlight" class="tour-card" aria-labelledby="tourHeading" aria-describedby="tourInstructions" data-keep-selection>
+  <div class="tour-step">Quick tour · 1 of 2</div>
+  <h2 id="tourHeading" tabindex="-1" autofocus>Highlight an expression</h2>
+  <p id="tourInstructions" data-game-prose>Click a symbol to highlight every match. Then click and drag across x + y.</p>
+  <div id="tourPractice">
+    <div id="tourExample"></div>
+    <svg class="tour-pointer" aria-hidden="true" width="24" height="28" viewBox="0 0 24 28">
+      <path d="M2 2 21 15 13 16 17 24 12 26 8 18 2 23Z" fill="#0a4e48" stroke="#fffdf6" stroke-linejoin="round" stroke-width="1.6"/>
+    </svg>
+  </div>
+  <p id="tourFeedback" role="status"></p>
+  <div class="tour-actions">
+    <button id="tourSkip" type="button">Skip tour</button>
+    <button id="tourNext" class="tour-primary" type="button">Next <span aria-hidden="true">→</span></button>
+  </div>
+</dialog>
 <script src="assets/table-keyboard.js"></script>
   <script src="assets/notes-emoji.js"></script>
 <script src="assets/step-excerpts.js"></script>

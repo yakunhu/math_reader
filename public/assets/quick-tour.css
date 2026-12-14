@@ -1,0 +1,86 @@
+/* First-visit practice and a callout anchored to the live scenario picker. */
+#tourStart {
+  display:flex;align-items:center;gap:6px;background:none;color:#c2e3d9;
+  font-size:13px;border:0;padding:8px;border-radius:6px
+}
+#tourStart:hover {background:#153c41;color:#fff}
+.tour-card {
+  background:var(--paper-bright);color:var(--ink);border:1px solid #c9dbd3;
+  border-radius:16px;box-shadow:var(--shadow);padding:clamp(19px,4vw,28px);
+  font-size:14px;line-height:1.5
+}
+#tourHighlight {width:min(438px,100% - 28px);max-width:none;max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+#tourHighlight::backdrop {background:rgba(3,25,32,.62)}
+body:has(#tourHighlight[open]) {overflow:hidden}
+.tour-step {font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--teal);font-weight:700}
+.tour-card h2 {font-size:clamp(24px,5vw,29px);margin:7px 0 10px;outline:none}
+.tour-card p {color:#35555b;line-height:1.55;text-wrap:pretty}
+.tour-actions {display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.tour-actions button {
+  border:0;background:transparent;color:#3f6064;padding:10px 4px;
+  font-size:14px;font-weight:600;border-radius:7px;min-height:42px
+}
+.tour-actions button:hover {color:var(--ink);text-decoration:underline}
+.tour-actions button.tour-primary {padding:10px 20px;background:var(--teal);color:white}
+.tour-actions button.tour-primary:hover {background:#064e46;text-decoration:none}
+#tourPractice {
+  position:relative;display:grid;place-items:center;margin:17px 0 10px;
+  background:#ecf5ee;border:1px solid #c7ded3;border-radius:11px;padding:22px 4px;
+  user-select:none;-webkit-user-select:none
+}
+#tourExample {width:min(100%,280px);font-size:clamp(25px,7vw,32px);touch-action:none}
+#tourExample math {display:block;width:100%;padding:0}
+#tourExample mrow {display:grid;grid-template-columns:repeat(7,1fr)}
+#tourExample [data-symbol] {
+  display:grid;place-items:center;height:44px;border-radius:5px;
+  font-family:'Cambria Math',Georgia,serif
+}
+#tourExample mi {font-style:italic}
+#tourFeedback {font-size:13px;min-height:3.1em}
+.tour-pointer {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .previewing .tour-pointer {
+    display:block;pointer-events:none;position:absolute;top:56%;left:50%;
+    --cell:min(calc((100% - 8px) / 7),40px);
+    filter:drop-shadow(0 2px 2px #23423935);animation:tour-cursor 4.5s both
+  }
+  .previewing [data-index="0"] {animation:tour-first 4.5s}
+  .previewing [data-index="6"] {animation:tour-match 4.5s}
+  .previewing [data-index="1"] {animation:tour-plus 4.5s}
+  .previewing [data-index="2"] {animation:tour-last 4.5s}
+  @keyframes tour-cursor {
+    0%,100% {opacity:0}
+    8%,87% {opacity:1}
+    0%,49% {margin-left:calc(-3 * var(--cell))}
+    73%,100% {margin-left:calc(-1 * var(--cell))}
+  }
+  @keyframes tour-first {0%,16%,100% {background:transparent} 18%,89% {background:#ffbd46}}
+  @keyframes tour-match {0%,16%,47%,100% {background:transparent} 18%,45% {background:#ffda87}}
+  @keyframes tour-plus {0%,55%,100% {background:transparent} 57%,89% {background:#ffbd46}}
+  @keyframes tour-last {0%,63%,100% {background:transparent} 65%,89% {background:#ffbd46}}
+}
+.scenario-controls {position:relative}
+.scenario-controls:has(#tourScenarios:not([hidden])) .scenario-name {
+  outline:2px solid var(--mint);outline-offset:3px;border-radius:5px;background:#124844
+}
+.scenario-controls:has(#tourScenarios:not([hidden])) select:focus {outline:none}
+#tourScenarios {
+  position:absolute;z-index:10;left:0;top:calc(100% + 17px);width:min(328px,100vw - 24px);
+  padding:20px;border:1px solid #81b9aa;box-shadow:0 10px 44px #031e2640
+}
+#tourScenarios::before {
+  content:"";position:absolute;top:-8px;left:32px;background:var(--paper-bright);
+  width:14px;height:14px;transform:rotate(45deg);border-top:inherit;border-left:inherit
+}
+#tourScenarios h2 {font-size:24px}
+@media (max-width:680px) {
+  #tourStart {padding-inline:3px}
+  #tourStart span {display:none}
+  .top-actions {gap:8px}
+}
+@media (max-height:430px) {
+  #tourPractice {margin-block:7px;padding-block:4px}
+  .tour-card {padding:12px 16px}
+  .tour-actions {margin-top:5px}
+  #tourScenarios {padding:12px 16px}
+}

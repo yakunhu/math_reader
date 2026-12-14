@@ -6,9 +6,9 @@ Read an equation, see what each symbol means, then change a number and watch wha
 
 **RL Murphy ’25** turns sections 1.1.1–1.2.6 of Kevin P. Murphy’s [*Reinforcement Learning: An Overview*](https://arxiv.org/pdf/2412.05265v5#page=13) (pp. 13–21) into nine interactive scenarios.
 
-Try [Goal-conditioned MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025/goal-conditioned-mdps). Switch to **Concrete**, click the windmill pin, then **Move right**. What happens to the two rewards?
+Start in **Abstract**. Click a symbol to highlight its matches, or drag across several symbols to ask about an expression. Open the scenario title dropdown to switch sections. You can replay the **Quick tour** from the header.
 
-![The windmill goal highlighted in the illustration, text, equation and target control](docs/linked-trail.png)
+![Abstract mode highlights the belief state across equations and explains it in the side panel](docs/equations.png)
 
 ## Eight things to try
 
@@ -21,14 +21,18 @@ Try [Goal-conditioned MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025
 7. **Ask AI.** Ask about the selected expression and current values. Use **Compress** to shorten the explanation.
 8. **Keep notes.** **Add note** saves the question and answer together. Edit Markdown and LaTeX, then click away to render them. Notes stay in this browser, separately for each scenario.
 
+Try [Goal-conditioned MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025/goal-conditioned-mdps). Switch to **Concrete**, click the windmill pin, then **Move right**. What happens to the two rewards?
+
+![Concrete mode links the windmill goal in the illustration, text, equation and target control](docs/linked-trail.png)
+
 <details>
-<summary>See the equations, dictionary, experiments and Ask AI → Notes workflow</summary>
+<summary>See the tour, dictionary, experiments and Ask AI → Notes workflow</summary>
 
 These are captures of the running reader. The dictionary and tutor use sample replies for the screenshots.
 
-| [Inspect a symbol](docs/equations.png) | [Define a phrase](docs/dictionary.png) |
+| [Practice highlighting](docs/tour.png) | [Define a phrase](docs/dictionary.png) |
 | --- | --- |
-| ![Linked belief-state equations](docs/equations.png) | ![Definition of posterior](docs/dictionary.png) |
+| ![Practice a drag in the quick tour](docs/tour.png) | ![Definition of posterior](docs/dictionary.png) |
 | [**Test the wind**](docs/wind.png) | [**Choose a recommendation**](docs/context.png) |
 | ![Explore the wind before crossing](docs/wind.png) | ![Compare click probabilities](docs/context.png) |
 | [**Ask about a curve**](docs/tutor.png) | [**Import the exchange into Notes**](docs/notes.png) |

@@ -10,12 +10,14 @@ import {renderGoal,renderGoalSummary} from './rl-goal-view.mjs';
 import {renderContext,renderContextSummary} from './rl-context-view.mjs';
 import {renderBandits,renderBanditSummary,renderBelief,renderBeliefSummary} from './rl-bandit-view.mjs';
 import {demoMessage,localMessage} from '../assets/availability.mjs';
+import {bindQuickTour} from '../assets/quick-tour.mjs';
 
 const requested=()=>byScenario.get(location.hash.split('/')[1]);
 function lastScenario() {
   try {return byScenario.get(localStorage.getItem('arcade.math.last.'+gameId));} catch {}
 }
-const scenario=requested() || lastScenario() || scenarios[0];
+const previousScenario=lastScenario();
+const scenario=requested() || previousScenario || scenarios[0];
 const {scenarioId,title,source,example,equations,glossary,controls,defaults,evaluate,workedLines,groupedRole,optimum}=scenario;
 const episodic=scenarioId==='episodic-vs-continual-tasks';
 const customExample={
@@ -933,3 +935,4 @@ rememberArcadePanels('arcade.math.panels',()=>({
   openAsk(saved.ask);
 },()=>scenario===scenarios[0]?gameId:gameId+'/'+scenarioId);
 if (destination && eqRows.has(destination.eq)) jump(destination.eq);
+bindQuickTour({firstVisit:!previousScenario});
