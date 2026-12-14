@@ -59,6 +59,7 @@ Map every concrete number and operator by its role, even when values change or c
 In **Concrete**, give every occurrence of the same term one shared definition. Selecting any occurrence or its right-side input highlights the input and all occurrences on the left.
 Below each description in Abstract and Concrete, list every applicable **Type**, including whether the element is a variable or function. A belief state can be a **Variable**, a **State** and a **Distribution**.
 Visually link shared or expanded expressions, even across nonadjacent equations. Explain each transition in one or two sentences for a reader with one semester of graduate statistics.
+Omit default category highlighting and color legends from equations.
 Place each explanation directly below its equation’s **bold heading** and above the formula.
 For example, equation 1.2 may expand one term in 1.1, and 1.5 may reuse the left-hand side of 1.1.
 [Snippet](references/recipes.md#math-analyzer)

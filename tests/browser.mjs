@@ -137,6 +137,22 @@ try {
     assert.equal(await page.locator('#roundSelect option').count(),9);
     assert.equal(await page.locator('nav a').count(),1);
     assert.equal(await page.locator('#equations article').count(),scenarios[i].equations.length);
+    assert.equal(await page.locator('#symbolic .legend,#equations [data-link]').count(),0);
+    // Let outgoing selection highlights fade when switching from Concrete.
+    await page.locator('#equations').evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished)));
+    const plain=page.locator('#equations [data-symbol][aria-pressed=false]:not(:hover):not(:focus-visible)');
+    assert.ok(await plain.evaluateAll(nodes=>nodes.length>0 && nodes.every(n=>
+      getComputedStyle(n).color===getComputedStyle(n.closest('math')).color &&
+      getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)')),scenarios[i].title);
+    for (const eq of scenarios[i].equations) {
+      if (!eq.ref) continue;
+      const [dest,anchor]=eq.ref;
+      assert.ok(await page.locator('[data-eq="'+dest+'"] [data-equation-anchor="'+anchor+'"]').count());
+    }
+    if (scenarios[i].scenarioId==='goal-conditioned-mdps') {
+      await page.click('[data-eq="1.22"] .ref');
+      await page.waitForSelector('[data-eq="goal-dense"].flash');
+    }
     await page.click('#concrete');
     assert.ok(await page.locator('#worked math').count());
     assert.ok(await page.isHidden('#symbolic'));

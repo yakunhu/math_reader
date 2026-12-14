@@ -370,7 +370,7 @@ async function checkAnalyzerSelections(prob, value) {
           if (!i) linkMathTerms(host.querySelector("p"),{"Starting probability":"initial"},{concrete:true});
         });
         renderEquation(board.lastElementChild,{id:"belief",name:"Belief",latex:"b=p(s_t\\mid h_t),h_{t+1}=(h_t,a_t,o_{t+1})",
-          explanation:"Bayes’ rule turns that history into a distribution.",terms:{history:"h_t","a distribution":"b"}});
+          explanation:"Bayes’ rule turns that history into a distribution.",links:[["h_t","history"]],terms:{history:"h_t","a distribution":"b"}});
       }
       draw();
       slider.oninput=draw;
@@ -395,6 +395,12 @@ async function checkAnalyzerSelections(prob, value) {
       });
     },{src,prob,value});
     const terms=page.locator("main [data-role-key]");
+    const linked=page.locator('math[data-formula="belief"]');
+    assert.equal(await linked.locator('[data-equation-anchor="history"]').first().textContent(),"h");
+    assert.equal(await linked.locator('[data-link], [aria-pressed=true]').count(),0);
+    assert.ok(await linked.locator('[data-symbol]').evaluateAll(items=>items.every(item=>
+      getComputedStyle(item).backgroundColor==="rgba(0, 0, 0, 0)" &&
+      getComputedStyle(item).color===getComputedStyle(item.closest("math")).color)));
     assert.deepEqual(await page.locator("main > div:not(:last-child)").evaluateAll(rows=>rows.map(row=>{
       const heading=row.querySelector("h3"), text=row.querySelector("p"), math=row.querySelector("math");
       const below=heading.getBoundingClientRect().bottom<=text.getBoundingClientRect().top;

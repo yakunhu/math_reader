@@ -145,7 +145,7 @@ function jump(id,target='',role) {
     $('meaning').textContent=role.definition;
   }
   const row=eqRows.get(id);
-  const hit=target ? row.querySelector('[data-link="'+target+'"]') : row;
+  const hit=target ? row.querySelector('[data-equation-anchor="'+target+'"]') || row : row;
   // Follow an intentional navigation after the Arcade has preserved the
   // scroll position of the button that was pressed.
   requestAnimationFrame(()=>hit?.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
@@ -184,18 +184,6 @@ if (customExample===renderGoal) renderGoalSummary($('symbolic'),{el,prose,linkAb
 if (customExample===renderContext) renderContextSummary($('symbolic'),{el,prose,linkAbstract});
 if (customExample===renderBandits) renderBanditSummary($('symbolic'),{el,prose,linkAbstract});
 if (customExample===renderBelief) renderBeliefSummary($('symbolic'),{el,prose,linkAbstract});
-for (const [name,label] of Object.entries(scenario.legend)) {
-  const button=el('button','',label);
-  button.dataset.target=name;
-  button.prepend(el('i'));
-  document.querySelector('.legend').append(button);
-  const ids=equations.filter(eq=>eq.links?.some(([,key])=>key===name)).map(eq=>eq.id);
-  let index=0;
-  button.onclick=()=>{
-    jump(ids[index],name);
-    index=(index+1)%ids.length;
-  };
-}
 // Reflow at an equality or between complete factors without splitting a
 // subscript, moving the selection or changing the formula's reading order.
 const layouts=new WeakMap();

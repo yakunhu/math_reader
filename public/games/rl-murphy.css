@@ -28,15 +28,9 @@ h2 {font:400 24px/1.2 Georgia,serif;letter-spacing:-.025em;margin:0}
 h3 {font-size:13px;line-height:1.3;font-weight:650;letter-spacing:.01em;margin:0}
 p {font-size:14px;line-height:1.5;margin:0}
 .small-label {font-size:10px;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:#45686b}
-.section-row,.sheet-heading,.eq-header,.legend,.legend button,.tool-tabs,.submit,#locations {display:flex;align-items:center;gap:8px}
+.section-row,.sheet-heading,.eq-header,.tool-tabs,.submit,#locations {display:flex;align-items:center;gap:8px}
 .section-row,.sheet-heading {justify-content:space-between}
 .sheet-heading {padding-bottom:14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
-.legend {gap:16px}
-.legend button,.ref {font-size:12px;font-weight:600;border:0;background:none;padding:3px 0}
-[data-target=path],[data-target=return],[data-target=belief],[data-target=prediction],[data-target=transition] {color:var(--teal)}
-[data-target=value],[data-target=discount],[data-target=signal] {color:var(--violet)}
-[data-target=parameter],[data-target=world],[data-target=weight] {color:#88511e}
-.legend button i {height:9px;width:9px;background:currentColor;border-radius:50%}
 #equations {--badge-width:42px;padding-top:14px}
 .equation {position:relative;display:grid;grid-template-columns:var(--badge-width) minmax(0,1fr);gap:14px;align-items:start}
 .equation:not(:last-child) {padding-bottom:12px}
@@ -46,15 +40,11 @@ p {font-size:14px;line-height:1.5;margin:0}
 .number:hover {background:#d5eee5}
 .eq-body {min-width:0}
 .eq-header {min-height:26px;justify-content:space-between}
-.ref {font-size:11px;letter-spacing:.015em}
-.ref:hover,.legend button:hover {text-decoration:underline;text-underline-offset:3px}
+.ref {font-size:11px;font-weight:600;letter-spacing:.015em;color:var(--teal);border:0;background:none;padding:3px 0}
+.ref:hover {text-decoration:underline;text-underline-offset:3px}
 .formula {font-size:clamp(21px,1.7vw,27px);padding:8px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c8d4ca transparent}
 math {font-family:'Cambria Math',math;font-size:inherit;white-space:nowrap;color:#102e38;line-height:normal;width:max-content;margin:0 auto;padding:1px 2px;user-select:none;-webkit-user-select:none}
 math [data-symbol] {cursor:pointer;touch-action:pinch-zoom;-webkit-touch-callout:none;border-radius:.11em;transition:background-color .09s;user-select:none}
-math [data-link=path],math [data-link=return],math [data-link=belief],math [data-link=prediction],math [data-link=transition] {color:#00634d;background:#d6f2e5}
-math [data-link=value],math [data-link=discount],math [data-link=signal] {color:#503892;background:#eae5fa}
-math [data-link=parameter],math [data-link=weight] {color:#804a1f;background:#fbeacb}
-math [data-link=world] {color:#804a1f;border-bottom:2px solid #d5a777}
 math [aria-pressed=true] {background:#ffda87;color:#372805}
 math [data-symbol].origin {background:#ffbd46;color:#271600}
 math [data-symbol]:hover,math [data-symbol]:focus-visible {background:#ffc65b;color:#211804;outline:1px solid #b3740c}
@@ -303,7 +293,6 @@ math .math-fraction .fraction-bar:is([aria-pressed=true],:hover,:focus-visible) 
 }
 .context-model #equations {--badge-width:49px}
 .context-model .number {font-size:11px}
-.context-model .legend {flex-wrap:wrap}
 .wind-panel {overflow:hidden;border:1px solid #c5d9ce;border-radius:11px;margin:12px 0 10px;background:#f0f6ed}
 .wind-scene svg {display:block;width:100%}
 .wind-status {display:flex;align-items:center;justify-content:space-between;gap:5px 14px;flex-wrap:wrap;background:#184d50;color:#fdf8df;padding:8px 15px;font:500 13px/1.3 system-ui}
@@ -370,7 +359,6 @@ math .math-fraction .fraction-bar:is([aria-pressed=true],:hover,:focus-visible) 
 @media(max-width:1000px) and (min-width:801px),(max-width:640px) {
   .maze-panel {grid-template-columns:1fr;padding:12px;gap:12px}
   .maze-map svg {width:190px}
-  .model-equations .legend {order:3;width:100%;margin:3px 0;justify-content:space-between}
   .forecast-panel {grid-template-columns:1fr;gap:10px;padding:12px}
   .first-signal {display:flex;gap:8px;justify-content:center;border:0;padding:0}
   .first-signal::before {width:14px;height:14px;margin:0 6px 0 0}
@@ -413,8 +401,6 @@ math .math-fraction .fraction-bar:is([aria-pressed=true],:hover,:focus-visible) 
   .equation .formula {grid-column:1/-1;z-index:1;background:#fffdf6;margin:-4px 0 2px;padding:7px 0}
   .equation h3 {font-size:12px}
   .number {font-size:12px}
-  .legend {gap:10px}
-  .legend button {font-size:11px}
   h2 {font-size:20px}
   .bar {grid-template-columns:92px minmax(0,1fr) 57px;gap:7px;font-size:12px}
   .small-label {font-size:9px}

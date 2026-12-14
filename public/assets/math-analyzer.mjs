@@ -299,7 +299,8 @@ export function renderMath(host, latex, {id='', links=[], interactive=true,roles
     const wanted = parseLatex(fragment).tokens;
     const start = parsed.tokens.findIndex((_,i)=>wanted.every((t,j)=>t.raw === parsed.tokens[i+j]?.raw));
     if (start === -1) throw Error('Unknown linked expression ' + fragment);
-    for (const glyph of glyphs.slice(start,start+wanted.length)) glyph.dataset.link = name;
+    // Keep a scroll target without coloring the linked expression.
+    glyphs[start].dataset.equationAnchor = name;
   }
   host.replaceChildren(math);
   return math;

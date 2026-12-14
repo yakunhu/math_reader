@@ -206,7 +206,9 @@ Pass `terms: {history: 'h_t'}` alongside `explanation: 'Bayes’ rule turns that
 
 Pass `onClear` to `bindAnalyzer` to reset the inspector and invalidate pending explanations. It clears highlights when the learner clicks away. Mark other tools that need the selection with `data-keep-selection`. Store a cleared selection as `null` and call `clear()` to restore that state.
 
-Call `showMathMode(concrete, symbolic, worked, inputs)` with the entire symbolic section, including its heading and legend.
+Use `links` only for navigation. Each `data-equation-anchor` marks the start of a linked expression. Keep the equation heading free of color legends.
+
+Call `showMathMode(concrete, symbolic, worked, inputs)` with the entire symbolic section, including its heading.
 
 Use `concreteFormula` to pair each token with a stable `key`, abstract `latex`, `definition` and source `targets` from `abstractSpan`. Pass `roles` to `renderMath`, use the selected formula ID and indices for the inspector and tutor, and call `restore(selection)` after slider updates.
 
