@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Reader · RL Murphy '25</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/arcade-shell.css">
+  <link rel="stylesheet" href="assets/math-notes.css">
+  <link rel="stylesheet" href="assets/notes-emoji.css">
+  <link rel="stylesheet" href="games/rl-murphy.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="arcade-header">
+    <div class="topbar">
+      <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>Math Reader</h1></div>
+      <nav class="arcade-games" aria-label="Games">
+        <div class="method-switch" id="gameMenu">
+          <a href="#rl-murphy-2025/maximum-expected-utility" class="method-button game-tab is-active" aria-current="page" data-game="rl-murphy-2025">RL Murphy '25</a>
+        </div>
+      </nav>
+      <a class="book" id="book" target="_blank" rel="noopener">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+        <span>Murphy · pp. 13–14</span><span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+  <main class="arcade-play">
+    <header class="game-header">
+      <div class="title-block">
+        <div class="eyebrow">Math Analyzer</div>
+        <div class="scenario-controls">
+          <label class="scenario-name" for="roundSelect"><select id="roundSelect" aria-label="Scenarios"></select></label>
+          <button id="searchToggle" class="scenario-search-button" aria-label="Search equations" aria-expanded="false" aria-controls="searchForm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          </button>
+        </div>
+        <form id="searchForm" hidden role="search"><input type="search" placeholder="Find an equation or concept" aria-label="Equation or concept" required><button>Find</button><span id="searchStatus" role="status"></span></form>
+      </div>
+      <div class="modes" role="group" aria-label="Analysis mode">
+        <button id="abstract" aria-pressed="true">Abstract</button><button id="concrete" aria-pressed="false">Concrete</button>
+      </div>
+    </header>
+    <section class="arcade-workspace" id="board" aria-label="Equation sequence">
+      <div id="worked" hidden>
+        <div class="section-row"><h2>Three workdays</h2><span class="small-label">Illustrative example</span></div>
+        <p data-game-prose>Before seeing the weather, choose the same chance of working outside each day. Inside pays a fixed amount. Outside pays only on dry days.</p>
+        <div id="comparison"></div>
+        <div id="numbers"></div>
+      </div>
+      <div id="symbolic">
+        <div class="sheet-heading">
+          <h2>Equations</h2>
+          <div class="legend"></div>
+        </div>
+        <div id="equations"></div>
+      </div>
+    </section>
+    <aside class="arcade-controls" id="inspector" aria-label="Symbol details and controls">
+      <section id="inputs" hidden>
+        <div class="section-row"><h2>Set the values</h2><button id="reset">Reset</button></div>
+        <div id="sliders"></div>
+      </section>
+      <section id="reader" data-keep-selection>
+        <div class="section-row">
+          <div class="selection-label">
+            <span class="small-label" id="type">Selected symbol</span>
+            <button type="button" id="defineToggle" aria-label="Define words in paragraphs, explanations and AI replies" aria-pressed="false" title="Define words and phrases">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7C9 4 5 4 2 5v14c3-1 7-1 10 1V7c3-3 7-3 10-2v5M5 9l4 1m-4 3 4 1"/>
+                <circle cx="17" cy="15.5" r="3.7"/><path d="m19.7 18.2 3.1 3.1"/>
+              </svg>
+            </button>
+          </div>
+          <span id="where"></span>
+        </div>
+        <div class="selected"><div id="preview"></div><h2 id="meaningTitle"></h2></div>
+        <div id="instance"></div>
+        <div id="meaning" aria-live="polite" data-game-prose></div>
+        <section id="definition" aria-label="Definition" hidden>
+          <div class="section-row"><strong id="term"></strong><button type="button" id="closeDefinition" aria-label="Dismiss definition">×</button></div>
+          <div id="definitionText" role="status" data-game-prose></div>
+        </section>
+        <div id="locations"></div>
+        <div id="abstractParts" hidden></div>
+      </section>
+      <div id="actions" data-keep-selection>
+        <div class="tool-tabs">
+          <button id="askToggle" aria-expanded="true" aria-controls="askBox">Ask AI</button>
+          <button type="button" data-notes="toggle" aria-controls="notesPanel" aria-expanded="false">Notes</button>
+          <button id="sourcesToggle" aria-expanded="false" aria-controls="stepExcerptPanel">Show sources</button>
+        </div>
+        <div id="tutorNotice" hidden role="status"></div>
+        <section id="askBox">
+          <form id="askForm">
+            <textarea rows="2" id="question" maxlength="4000" aria-label="Ask about the selection" placeholder="Ask about this selection…"></textarea>
+            <div id="attachments"></div>
+            <div class="data-note">Notes stay in this browser. AI actions send the relevant text and lesson context to OpenAI.</div>
+            <div class="submit"><button type="submit" id="sol">Ask Sol</button><button type="button" id="astra">Ask Astra</button></div>
+          </form>
+          <div id="reply" role="status" data-game-prose></div>
+        </section>
+        <section id="notesPanel" class="game-notes" data-notes="panel" aria-label="Notes" hidden></section>
+        <div id="stepExcerptPanel" class="step-excerpts" hidden></div>
+      </div>
+    </aside>
+  </main>
+  <button id="mobileSelection" hidden></button>
+  <footer class="app-footer">
+    <div class="footer-left"><a href="https://github.com/yakunhu/math_reader" target="_blank" rel="noopener">Code &amp; Games skill ↗</a> · <a href="https://arxiv.org/abs/2412.05265v5" target="_blank" rel="noopener">K. P. Murphy</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a></div>
+    <a class="return" href="#board">↑ Equations</a>
+  </footer>
+</div>
+<script src="assets/table-keyboard.js"></script>
+  <script src="assets/notes-emoji.js"></script>
+<script src="assets/step-excerpts.js"></script>
+<script src="assets/arcade-scroll.js"></script>
+<script src="assets/arcade-panel-state.js"></script>
+<script src="assets/compress-explanation.js"></script>
+<script src="assets/prose-words.js"></script>
+<script src="assets/prose-display.js"></script>
+<script type="module" src="games/rl-view.mjs"></script>
+</body>
+</html>

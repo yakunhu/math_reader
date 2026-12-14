@@ -1,0 +1,45 @@
+/* The emoji menu occupies the space reserved for the two table commands. */
+.game-notes [data-notes-mode="notes"] { container: written-notes / inline-size; }
+.game-notes .notes-heading > .notes-toolbar,
+.notes-emoji-tools, .notes-emoji-slot, .notes-table-tools {
+  display: flex; align-items: stretch; gap: 6px;
+}
+.notes-emoji-tools { min-width: 0; }
+.notes-emoji-slot { position: relative; min-width: 0; }
+.notes-table-tools[inert] { visibility: hidden; }
+:is(.game-notes,#notesPanel) .notes-toolbar .notes-emoji-toggle {
+  display: grid; place-items: center; flex: 0 0 32px; min-height: 32px;
+  padding: 0; cursor: pointer; color: #235e54; border: 1px solid #b3c9bf;
+  border-radius: 6px; background: transparent;
+}
+:is(.game-notes,#notesPanel) .notes-emoji-toggle:is(:hover,[aria-expanded="true"]) {
+  background: #dcefe5; border-color: #75ab98;
+}
+.notes-emoji-menu:not([hidden]) {
+  display: grid; grid-template-columns: 1fr 1fr; position: absolute; inset: 0;
+  border-radius: 6px; background: #e4f2e9; box-shadow: inset 0 0 0 1px #9cbfaf;
+}
+:is(.game-notes,#notesPanel) .notes-emoji-menu button {
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; cursor: pointer; font: 18px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+:is(.game-notes,#notesPanel) .notes-emoji-menu button:is(:hover,:focus-visible) {
+  background: #cce8da; box-shadow: inset 0 0 0 1px #73aa96;
+}
+.notes-emoji-feedback {
+  position: absolute; bottom: 100%; z-index: 4; pointer-events: none;
+  white-space: nowrap; transform: translateX(-50%);
+  color: #134a42; font: 650 13px/1.3 system-ui;
+  background: none; border: 0; box-shadow: none;
+}
+@container written-notes (max-width: 380px) {
+  :is(.game-notes,#notesPanel) .notes-heading .notes-toolbar button.subtle:not(.notes-emoji-toggle) {
+    padding-inline: 6px; font-size: 12px;
+  }
+}
+@container written-notes (max-width: 338px) {
+  .notes-heading > .notes-toolbar { width: 100%; justify-content: space-between; }
+  :is(.game-notes,#notesPanel) .notes-heading .notes-toolbar button.subtle:not(.notes-emoji-toggle) {
+    padding-inline: 5px; font-size: 11px;
+  }
+}

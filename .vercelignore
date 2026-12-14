@@ -1,0 +1,9 @@
+.git
+.env*
+skills/
+docs/
+tests/
+README.md
+server.mjs
+node_modules/
+*.log

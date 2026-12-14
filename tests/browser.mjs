@@ -1,0 +1,116 @@
+// Optional UI tests. The tutor is stubbed so these never spend API credits.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {once} from 'node:events';
+import {readerServer} from '../server.mjs';
+import {gameId,scenarios} from '../public/games/rl-scenarios.mjs';
+import {demoMessage} from '../public/assets/availability.mjs';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE||'playwright');
+const server=readerServer().listen(0,'127.0.0.1');
+await once(server,'listening');
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
+try {
+  const page=await browser.newPage({viewport:{width:1344,height:895},permissions:['clipboard-read','clipboard-write']});
+  const errors=[],sent=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
+  let down=false;
+  await page.route('**/api/tutor',async route=>{
+    const req=route.request();
+    if(req.method()==='GET') return route.fulfill({json:{available:true}});
+    const body=req.postDataJSON();
+    sent.push(body);
+    if(down) return route.fulfill({status:503,json:{error:demoMessage}});
+    const reply=body.context.kind==='definition'?
+      'The posterior is your revised distribution over plausible models after accounting for the outcomes you have seen.':
+      'Each arm has its own success probability. With independent priors, a success on arm 1 adds one to its first shape. Its predicted success rate rises from 50% to about 67%. Arm 2 stays at 50%.';
+    await route.fulfill({json:{reply}});
+  });
+  async function shot(name) {
+    if(process.env.SCREENSHOTS==='1') await page.screenshot({path:'docs/'+name+'.png',animations:'disabled'});
+  }
+  const open=async(index,mode)=>{
+    const s=scenarios[index];
+    await page.goto(origin+'/#'+gameId+'/'+s.scenarioId,{waitUntil:'domcontentloaded'});
+    await page.waitForSelector('[data-eq="'+s.equations[0].id+'"]',{state:'attached'});
+    assert.equal(await page.inputValue('#roundSelect'),s.scenarioId);
+    if(mode) await page.click('#'+mode);
+  };
+  for(let i=0;i<scenarios.length;i++) {
+    await open(i,'abstract');
+    assert.equal(await page.locator('#roundSelect option').count(),9);
+    assert.equal(await page.locator('nav a').count(),1);
+    assert.equal(await page.locator('#equations article').count(),scenarios[i].equations.length);
+    await page.click('#concrete');
+    assert.ok(await page.locator('#worked math').count());
+    assert.ok(await page.isHidden('#symbolic'));
+  }
+  await open(5,'concrete');
+  await page.click('.landmark-link[data-alias=goal]');
+  assert.equal(await page.getAttribute('#read-goal','aria-pressed'),'true');
+  assert.equal(await page.getAttribute('p [data-key=goal]','aria-pressed'),'true');
+  await page.locator('p [data-key=state]').first().click();
+  assert.equal(await page.getAttribute('.landmark-link[data-alias=state]','aria-pressed'),'true');
+  await page.click('#read-goal');
+  await page.locator('#board').evaluate(n=>n.scrollTop=0);
+  await shot('linked-trail');
+  await open(7,'concrete');
+  await page.click('[data-pick=recipePans]');
+  assert.equal(await page.textContent('.bandit-scores [data-alias=chosen]'),'11.2%');
+  await shot('context');
+  await open(8,'abstract');
+  await page.locator('[data-eq="bs-state"] .math-term').first().click();
+  await page.locator('#board').evaluate(n=>n.scrollTop=0);
+  await shot('equations');
+  await page.click('#defineToggle');
+  await page.locator('[data-eq="bs-state"] .math-term').nth(1).evaluate(n=>n.scrollIntoView({block:'center'}));
+  const box=await page.locator('[data-eq="bs-state"] .math-term').nth(1).boundingBox();
+  await page.mouse.click(box.x+14,box.y+box.height/2);
+  await page.waitForSelector('[data-add-note=definition]:visible');
+  assert.equal(sent.at(-1).context.kind,'definition');
+  assert.equal(sent.at(-1).context.term,'posterior');
+  await page.locator('#board').evaluate(n=>n.scrollTop=0);
+  await shot('dictionary');
+  await page.click('#defineToggle');
+  await page.click('#concrete');
+  await page.click('[data-observe="11"]');
+  await page.click('.belief-card [data-alias="mean-1"]');
+  await page.fill('#question','Why did only the blue curve change?');
+  await page.click('#sol');
+  await page.waitForSelector('[data-add-note=reply]:visible');
+  assert.equal(sent.at(-1).context.source.id,'murphy-2025-126');
+  await page.locator('#inspector').evaluate(n=>n.scrollTop=n.scrollHeight);
+  await shot('tutor');
+  await page.click('[data-add-note=reply]');
+  await page.waitForSelector('.note-preview:visible');
+  assert.match(await page.innerText('#notesPanel'),/Why did only the blue curve change/);
+  await page.locator('#inspector').evaluate(n=>n.scrollTop=n.scrollHeight);
+  await shot('notes');
+  await page.reload({waitUntil:'networkidle'});
+  assert.match(await page.innerText('#notesPanel'),/independent priors/);
+  await open(6,'concrete');
+  assert.ok(!(await page.textContent('#notesPanel')).includes('independent priors'));
+  await page.click('[data-play=test]');
+  await shot('wind');
+  down=true;
+  await page.fill('#question','Can you explain this?');
+  await page.click('#astra');
+  await page.waitForFunction(()=>document.querySelector('#reply').textContent.includes('unavailable'));
+  assert.equal(await page.textContent('#reply'),demoMessage);
+  await page.click('[data-play=bridge]');
+  assert.match(await page.innerText('.wind-status'),/Bridge taken/);
+  await page.setViewportSize({width:375,height:812});
+  for(let i=0;i<scenarios.length;i++) {
+    await open(i);
+    for(const mode of ['abstract','concrete']) {
+      await page.click('#'+mode);
+      await page.waitForFunction(()=>document.body.scrollWidth<=innerWidth+1);
+    }
+  }
+  assert.deepEqual(errors,[]);
+  console.log('All nine scenarios, mobile layouts, semantic links, notes, tutor, dictionary and demo fallback passed.');
+} finally {
+  await browser.close();
+  server.close();
+}

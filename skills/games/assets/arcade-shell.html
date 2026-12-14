@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcade title</title>
+  <link rel="stylesheet" href="arcade-shell.css">
+  <link rel="stylesheet" href="game-notes.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent header: brand, scrollable game list, optional Play/Stats. -->
+    <header class="arcade-header">
+      <div class="topbar">
+        <div class="wordmark">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div><p class="eyebrow" id="arcadeCourse" hidden></p><h1>Arcade title</h1></div>
+        </div>
+        <nav class="arcade-games" aria-label="Arcade games">
+          <div class="method-row"><div class="method-switch" id="gameMenu"></div></div>
+        </nav>
+        <div class="top-actions">
+          <div class="view-switch" id="studyViewTabs" role="group" aria-label="Study views" hidden>
+            <button class="view-button is-active" id="playTab" type="button" aria-pressed="true">Play</button>
+            <button class="view-button" id="statsTab" type="button" aria-pressed="false">Stats</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="arcade-play" id="playView">
+      <!-- The selected option is the scenario heading. -->
+      <header class="game-header">
+        <div class="scenario-bar">
+          <div class="scenario-info">
+            <h2 class="eyebrow" id="currentGameName"></h2>
+            <div class="scenario-picker-group">
+              <select class="scenario-title" id="roundSelect" aria-label="Scenarios"></select>
+              <button class="scenario-search-button" id="caseSearchToggle" type="button" aria-label="Search scenarios"
+                aria-expanded="false" aria-controls="caseSearchForm" hidden>🔍</button>
+            </div>
+            <p class="round-goal" id="roundGoal" hidden></p>
+          </div>
+          <div class="scenario-controls">
+            <form class="scenario-search-form" id="caseSearchForm" role="search" aria-label="Find a practice case" hidden>
+              <label class="sr-only" for="caseDescription">Case description</label>
+              <input id="caseDescription" type="search" placeholder="Describe the case" required>
+              <button class="scenario-search-submit" type="submit">Find</button>
+              <p role="status"></p>
+            </form>
+            <div id="gameModes" hidden></div>
+          </div>
+        </div>
+      </header>
+      <!-- The study board accepts game-specific tables or diagrams. -->
+      <section class="workspace arcade-workspace" aria-label="Study workspace" tabindex="0">
+        <nav class="mobile-jump" aria-label="Jump to study area">
+          <a href="#interactiveBoard">View board</a><a href="#answerForm">Go to question</a>
+        </nav>
+        <div class="lesson-strip" id="lessonStrip" hidden>
+          <div class="lesson-icon" aria-hidden="true">✦</div>
+          <div><span class="lesson-kicker" id="lessonKicker"></span><p id="lessonText"></p></div>
+        </div>
+        <div class="study-board" id="interactiveBoard">
+          <div class="board-card" id="boardContent"></div>
+        </div>
+        <div class="source-line" id="sourceLine" hidden>
+          <span>Source</span><a id="sourceText" target="_blank" rel="noopener"></a>
+        </div>
+      </section>
+      <aside class="coach-panel arcade-controls" aria-label="Current step" tabindex="0">
+        <div class="coach-progress">
+          <div class="coach-progress-line">
+            <span id="stepCounter" aria-live="polite"></span>
+            <div class="step-jump">
+              <button class="step-jump-button" id="prevStepButton" type="button" hidden>Prev step</button>
+              <button class="step-jump-button" id="skipStepButton" type="button">Skip step</button>
+              <button class="step-jump-button" id="restartButton" type="button">Restart</button>
+            </div>
+          </div>
+        </div>
+        <div class="question-block">
+          <p class="question-kicker" id="questionKicker"></p>
+          <h2 id="questionTitle"></h2>
+          <p id="questionPrompt"></p>
+        </div>
+        <form id="answerForm" novalidate>
+          <p class="precision-note" id="precisionNote" hidden></p>
+          <div class="answer-fields" id="answerFields"></div>
+          <!-- The Notes component inserts its mode chevron immediately after Notes.
+               Grade is a submit button. Set type="button" when displaying Retry. -->
+          <div class="action-row">
+            <button class="hint-button" type="button" id="hintButton"><span aria-hidden="true">◌</span> Hint</button>
+            <button class="secondary-button" type="button" id="revealAnswerButton">Show answer</button>
+            <button class="clarify-button" type="button" id="clarifyButton" aria-label="Ask about this step"
+              aria-controls="clarificationBox" aria-expanded="false" hidden>?</button>
+            <button class="secondary-button notes-toggle" type="button" id="notesToggle" data-notes="toggle"
+              aria-controls="notesPanel" aria-expanded="false" hidden>Notes</button>
+            <button class="check-button" type="submit" id="checkButton">Grade</button>
+          </div>
+          <div class="grading-status" id="gradingStatus" role="status" hidden></div>
+          <section class="game-notes" id="notesPanel" data-notes="panel" aria-label="Notes" hidden></section>
+        </form>
+        <div class="clarification-box" id="clarificationBox" hidden>
+          <label for="clarificationInput">Ask about this step</label>
+          <textarea class="recall-input" id="clarificationInput" rows="2"></textarea>
+          <div class="clarification-actions">
+            <button class="secondary-button" type="button" id="clarificationSubmit">Ask Sol</button>
+            <button class="secondary-button" type="button" id="clarificationAstra">Ask Astra</button>
+            <button class="secondary-button" type="button" id="showSourcesButton" aria-controls="stepSourcesPanel" aria-expanded="false">Show sources</button>
+            <span class="clarification-status" id="clarificationStatus" role="status"></span>
+          </div>
+          <div class="step-sources" id="stepSourcesPanel" role="region" aria-label="Sources" aria-live="polite" hidden></div>
+          <p class="clarification-reply" id="clarificationReply" role="status" hidden></p>
+          <button class="secondary-button" type="button" id="compressReply" hidden>Compress</button>
+          <small id="compressStatus" role="status"></small>
+        </div>
+        <div class="feedback" id="feedback" hidden>
+          <div class="feedback-heading">
+            <span id="feedbackText" role="status"><span id="feedbackVerdict"></span><span id="feedbackDetail" hidden></span></span>
+            <div class="feedback-actions">
+              <button class="why-button" id="showFeedback" type="button" aria-controls="gradeExplanation" aria-expanded="false" hidden>Show feedback</button>
+              <button class="why-button" id="whyButton" type="button" aria-controls="correctRationale" aria-expanded="false" hidden>Why?</button>
+              <button class="why-button" id="aiExplain" type="button" aria-controls="expandedRationale" aria-expanded="false" hidden>AI Explain</button>
+            </div>
+          </div>
+          <div id="gradeExplanation" role="status" hidden></div>
+          <p id="correctRationale" role="status" hidden></p>
+          <p id="expandedRationale" role="status" hidden></p>
+          <div id="revealedSolution" hidden></div>
+        </div>
+        <div class="feedback hint tree-hint" id="stepHint" role="status" hidden></div>
+        <button class="next-button" type="button" id="nextButton" hidden>Next step</button>
+        <details class="coach-note" id="explanationBox" hidden>
+          <summary>Why this step matters</summary><p id="explanationText"></p>
+        </details>
+        <div class="completion" id="completionBox" hidden>
+          <div class="completion-stamp">ROUND COMPLETE</div>
+          <h3 id="completionTitle"></h3><p id="summaryText"></p>
+          <div class="completion-actions">
+            <button class="check-button" type="button" id="nextScenarioButton" hidden>Next Scenario</button>
+            <button class="replay-button" type="button" id="replayButton">Play this round again</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <section class="stats-view" id="statsView" aria-label="Study statistics" hidden></section>
+    <footer class="app-footer">
+      <div class="footer-left">
+        <a id="sourceLink" target="_blank" rel="noopener" hidden>Edit source</a><span id="footerName"></span>
+      </div>
+    </footer>
+  </div>
+  <script src="arcade-scroll.js"></script>
+  <script src="arcade-panel-state.js"></script>
+  <script src="compress-explanation.js"></script>
+  <script src="choice-order.js"></script>
+  <script src="scenario-option.js"></script>
+  <script>
+    const workspace = document.querySelector('.arcade-workspace');
+    const controls = document.querySelector('.arcade-controls');
+    const preserveVerticalScroll = createArcadeScrollGuard(document.querySelector('.app-shell'), [workspace, controls]);
+    // Call preserveVerticalScroll() before async UI changes or Grade response rendering.
+    // Use focus({preventScroll:true}) for automatic focus after those updates.
+  </script>
+  <!-- Load the game handlers and applicable Games skill components here. -->
+</body>
+</html>

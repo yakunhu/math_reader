@@ -1,0 +1,186 @@
+{
+  "maintain-snippet-coverage": {
+    "rule": "6a3208b3f0f5bd3f6461",
+    "code": "917d2abb8e083b3902c4"
+  },
+  "editable-source-links": {
+    "rule": "01041b612761b03dd94f",
+    "code": "cf1811688136526f5a0a"
+  },
+  "source-locations": {
+    "rule": "d98932926532e1573d47",
+    "code": "4d54f5fd8b7cdc2e50ca"
+  },
+  "documented-steps": {
+    "rule": "6891b458bade52c9b0bc",
+    "code": "e347aa1e4279f5a652a8"
+  },
+  "documented-prompt-display": {
+    "rule": "7efd20ccf9dff6b83a84",
+    "code": "5db18fc61853fc414934"
+  },
+  "selective-prose-emphasis": {
+    "rule": "5ba52a9707ec24f3b2c1",
+    "code": "3fc6daea8fed2895112a"
+  },
+  "case-coverage-and-difficulty": {
+    "rule": "518afe5e81a7d4213d26",
+    "code": "ff8faa6901e864cfc31f"
+  },
+  "math-analyzer": {
+    "rule": "4476fa2dc150db171d71",
+    "code": "f9074f2b98719d8e1255"
+  },
+  "sandbox-mode": {
+    "rule": "b0bff828e349263e7cf1",
+    "code": "360047562ed01ac48b21"
+  },
+  "compact-dashboard": {
+    "rule": "bcdd7e7be5bc38e7c291",
+    "code": "59befaf244945522e4e1"
+  },
+  "difficulty-levels": {
+    "rule": "d8b2950711339889af4a",
+    "code": "326d75ff17963ad58080"
+  },
+  "interactive-and-text-entry": {
+    "rule": "3a62f59d035deb769963",
+    "code": "4f4fc59240bab88196bf"
+  },
+  "sequences": {
+    "rule": "95a9ed688a7f37b99178",
+    "code": "f104f14eb17fd4da964e"
+  },
+  "finish-button": {
+    "rule": "48a30fd7dbac50c6f7a8",
+    "code": "124138203dc5426e82f0"
+  },
+  "multi-entry-feedback": {
+    "rule": "e8bb6fd2673567ceda54",
+    "code": "8bbf0cb8fd4596a980a0"
+  },
+  "symmetric-matrix-grading": {
+    "rule": "be1efd9d0882dbf47584",
+    "code": "f4b3ca1134dfb158df3a"
+  },
+  "table-setup-recall": {
+    "rule": "4c8042ec501cff897635",
+    "code": "02f622086a763478edc1"
+  },
+  "tree-and-graph-construction-games": {
+    "rule": "eb1321ec87da3bde0bed",
+    "code": "db79efb2da724147630f"
+  },
+  "game-mode-persistence": {
+    "rule": "a77f3690aa8bdc25a85a",
+    "code": "a31bfd130042f09e18a4"
+  },
+  "grading-and-ai-feedback": {
+    "rule": "06368b2d3e194e6af27d",
+    "code": "8040f561daa8a924bd4d"
+  },
+  "correct-answer-rationale": {
+    "rule": "d83c4e76235a4adf7c0b",
+    "code": "1e52916b2c79b3b2e265"
+  },
+  "action-and-result": {
+    "rule": "6ce931627a289a604222",
+    "code": "2476c057ae7014cdf518"
+  },
+  "clarification-chat": {
+    "rule": "c872d8e9b27c66a17b14",
+    "code": "9d58545fc23446def33c"
+  },
+  "step-excerpts": {
+    "rule": "87fc1d9fe791e90afb9e",
+    "code": "dc03616c60bb934c06a2"
+  },
+  "annotations": {
+    "rule": "10b56c918dc78ec54900",
+    "code": "3530b250f5faac35bf79"
+  },
+  "annotation-source-attachment": {
+    "rule": "81e806327561bcd1acea",
+    "code": "33f798ed96644d9152ba"
+  },
+  "interpretation-panel": {
+    "rule": "7590c7e8e6b557b8e3c3",
+    "code": "e0cdff2afd0d9df19080"
+  },
+  "show-answer-feedback": {
+    "rule": "c0a00e1e5cec1c3e812a",
+    "code": "d8085ad94d74065ff9b9"
+  },
+  "notes-notepad": {
+    "rule": "0d43643748f87ec00f4e",
+    "code": "4647d170d229a049b165"
+  },
+  "notes-drawing-pad": {
+    "rule": "7c2d184b29ff3b56202d",
+    "code": "ad2351d383ec9ad3458f"
+  },
+  "scratch-calculator": {
+    "rule": "f433f5e024e53b909e87",
+    "code": "86f54a78c0630818bd3c"
+  },
+  "scenario-dropdown": {
+    "rule": "94328a15b6d7b09150f7",
+    "code": "8da37e546d7e01c45ddd"
+  },
+  "arcade-shell": {
+    "rule": "06a8892df764473b2356",
+    "code": "3549fb79dcac960b2bce"
+  },
+  "scenario-case-search": {
+    "rule": "5bc8f439ba1342d592ee",
+    "code": "a3e5be358293f3c88adc"
+  },
+  "optional-new-problem": {
+    "rule": "fd2a43e81ea5fed89568",
+    "code": "426dc19a6fb4b5791292"
+  },
+  "subskill-dropdown": {
+    "rule": "e3726746085f99335c00",
+    "code": "5f40b2934672378147d5"
+  },
+  "skip-and-resume": {
+    "rule": "5ac01a3ad897bf8f1812",
+    "code": "5f5ca77345c795e687bc"
+  },
+  "previous-step": {
+    "rule": "2a5af63ec896ae53cc86",
+    "code": "1291b18e88981438fe58"
+  },
+  "retry-step": {
+    "rule": "cd80fa6c01c96d4c4704",
+    "code": "271eafaa8d4961bcb248"
+  },
+  "answer-box-keyboard": {
+    "rule": "e3eb123fad33d2d70314",
+    "code": "d4d22f949ff11ea8dcff"
+  },
+  "next-step-keyboard": {
+    "rule": "f4f0a57da9f9c8f91d75",
+    "code": "849a47d04f25823c44fb"
+  },
+  "keyboard-cell-navigation": {
+    "rule": "19dea378830b03d15a30",
+    "code": "559127d3475ff8038369"
+  },
+  "scenario-completion": {
+    "rule": "db19066dd8355828791d",
+    "code": "260486699cf9d0fb2f22"
+  },
+  "statistics-and-persistence": {
+    "rule": "30101419bbc51ec76e72",
+    "code": "577479899878ca553419"
+  },
+  "review-against-the-sources": {
+    "rule": "828a822810da1a9412d6",
+    "code": "29812aa7fb2495e1934d"
+  },
+  "review-every-action-screen": {
+    "rule": "581a1f8ca8dcb83cbef2",
+    "code": "68e9aa40c7a454f9c64d"
+  }
+}
