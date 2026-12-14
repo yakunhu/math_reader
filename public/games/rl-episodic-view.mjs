@@ -27,7 +27,7 @@ function discountPlot(values,result,alias) {
   return graph;
 }
 
-export function renderExamples(root,values,lines,{el,prose,numericalRow,alias,expanded}) {
+export function renderExamples(root,values,lines,{el,workedProse,numericalRow,alias,expanded}) {
   const result=evaluate(values);
   const [a,b,both,stop,length,duration]=lines.map(numericalRow);
   function section(name) {
@@ -42,7 +42,8 @@ export function renderExamples(root,values,lines,{el,prose,numericalRow,alias,ex
     return box;
   }
   const payoff=section('One reward, two delays');
-  payoff.append(prose('The agent earns nothing until the last step. Compare the same reward arriving at two different times.'));
+  payoff.append(workedProse('The agent earns nothing until the last step. Compare the same reward arriving after delay A or delay B.',
+    {'same reward':'prize','delay A':'delay-a','delay B':'delay-b'}));
   const card=el('div','discount-card');
   const axis=el('div','section-row plot-axis');
   axis.append(el('span','','Immediate reward'),el('span','','Longer delay →'));
@@ -50,23 +51,29 @@ export function renderExamples(root,values,lines,{el,prose,numericalRow,alias,ex
   b.classList.add('finish-b');
   card.append(discountPlot(values,result,alias),axis,a,b);
   payoff.append(card);
-  if (values.gamma===0 || values.gamma===100 || values.a===values.b || values.reward===0)
-    payoff.append(prose(values.reward===0?'A zero payoff leaves both returns at zero.':values.gamma===0?
-      'Only an immediate reward counts. At zero delay its weight is one, even when γ is zero.':values.gamma===100?
-      'Without discounting, waiting makes no difference in a finite episode.':'Equal delays give the same return.','path-note'));
+  const note=(text,terms)=>payoff.append(workedProse(text,terms,'path-note'));
+  if (values.reward===0) note('A zero payoff leaves both returns at zero.',{'zero payoff':'prize'});
+  else if (values.gamma===0) note('Only an immediate reward counts. At zero delay its weight is one, even when γ is zero.',{reward:'prize',γ:'discount'});
+  else if (values.gamma===100) note('Without discounting, waiting makes no difference in a finite episode.',{discounting:'discount'});
+  else if (values.a===values.b) note('Equal delays give the same return at A and B.',{A:'result-a',B:'result-b'});
   else if (result.first.toFixed(2)===result.second.toFixed(2))
-    payoff.append(prose('The two returns look equal at this precision. The earlier reward still has greater value before rounding.','path-note'));
+    note('The two returns look equal at this precision. The earlier reward still has greater value before rounding.',
+      {'earlier reward':values.a<values.b?'result-a':'result-b'});
   const extension=el('details','extra-example');
   extension.open=expanded;
   extension.append(el('summary','','Try 1.9 with equally likely finishes'),
-    prose('Extra assumption for this illustration. The same policy finishes at A or B with equal probability. Average the two returns before rounding.'),both);
+    workedProse('Extra assumption for this illustration. The same policy finishes at A or B with equal probability. Average the two returns before rounding.',
+      {A:'result-a',B:'result-b',Average:'value'}),both);
   payoff.append(extension);
   const time=section('How long does the task last?');
-  time.append(prose('Here γ is the chance of continuing at each step. The last step counts toward the duration.'));
+  time.append(workedProse('Here γ is the chance of continuing at each step. The last step counts toward the duration.',
+    {γ:'keep','chance of continuing':'keep',duration:'seconds'}));
   const calculation=el('div','duration-card');
   calculation.append(stop,length,duration);
   time.append(calculation);
-  if (values.keep===100) time.append(prose('The task never stops under this assumption. Its expected duration is infinite.','path-note'));
-  else if (!Number.isInteger(result.steps)) time.append(prose('A single episode lasts a whole number of steps. The average over episodes can be fractional.','path-note'));
+  if (values.keep===100) time.append(workedProse('The task never stops under this assumption. Its expected duration is infinite.',
+    {'never stops':'chance','expected duration':'seconds'},'path-note'));
+  else if (!Number.isInteger(result.steps)) time.append(workedProse('A single episode lasts a whole number of steps. The average over episodes can be fractional.',
+    {'average over episodes':'steps'},'path-note'));
   root.replaceChildren(payoff,time);
 }

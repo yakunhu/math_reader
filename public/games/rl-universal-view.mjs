@@ -33,7 +33,7 @@ function maze(values,v,el,alias) {
   return panel;
 }
 
-export function renderMaze(root,values,lines,{el,prose,numericalRow,alias}) {
+export function renderMaze(root,values,lines,{el,workedProse,numericalRow,alias}) {
   const v=evaluate(values);
   const [predict,decode,encode,right,left,revise,learn,choose]=lines.map(numericalRow);
   const room=el('section','book-example');
@@ -43,24 +43,33 @@ export function renderMaze(root,values,lines,{el,prose,numericalRow,alias}) {
   link.target='_blank';
   link.rel='noopener';
   heading.append(el('h2','','Two doors in a maze'),el('span','small-label','Illustrative example'),link);
-  room.append(heading,prose('The rooms look alike. The left lamp is amber and the right lamp is blue, but the sensor can report the wrong color.'),
+  room.append(heading,workedProse('The rooms look alike. The left lamp is amber and the right lamp is blue, but the sensor can report the wrong color.',
+    {'wrong color':'error'}),
     maze(values,v,el,alias));
   const forecast=el('section','book-example');
   forecast.append(el('h3','','Predict the effect of the action'),
-    prose('A crossing attempt from the left succeeds half the time. Waiting keeps you in place, and once you reach the right room you stay there.'),
+    workedProse('A crossing attempt from the left succeeds half the time. Waiting keeps you in place, and once you reach the right room you stay there.',
+      {'crossing attempt':'move','half the time':'cross'}),
     predict,decode);
   const update=el('section','book-example');
   update.append(el('h3','','Use the new evidence'),
-    prose('The sensor reports a pair of indicators for amber and blue. The encoder keeps only the blue indicator.'),
-    encode,prose('Weight each room by its chance of producing this reading. Divide the right room’s weight by the total to update the belief.'),
+    workedProse('The sensor reports a pair of indicators for amber and blue. The encoder keeps only the blue indicator.',
+      {'pair of indicators':'reading',encoder:'encode','blue indicator':'encoded'}),
+    encode,workedProse('Weight each room by its chance of producing this reading. Divide the right room’s weight by the total to update the belief.',
+      {'this reading':'reading',Divide:'update','right room’s weight':'right',belief:'posterior'}),
     right,left,revise);
   const message=values.accuracy===50?'Both rooms are equally likely to give this reading. The sensor adds no information.':
     v.predicted===0 || v.predicted===1?'The prediction rules out one room entirely. A noisy reading cannot restore a possibility assigned zero probability.':
     values.cue?'Blue is more likely in the right room, so the reading raises its probability.':'Amber is more likely in the left room, so the reading lowers the probability of the right room.';
-  update.append(prose(message,'path-note'));
+  const terms=values.accuracy===50 ? {'this reading':'reading',sensor:'accuracy'} :
+    v.predicted===0 || v.predicted===1 ? {prediction:'predicted',reading:'reading'} :
+    {reading:'reading',probability:'posterior'};
+  update.append(workedProse(message,terms,'path-note'));
   const learning=el('section','book-example');
   learning.append(el('h3','','Learn from the reward'),
-    prose('In this example, a reward nudges the move tendency toward the action taken. The adjustment is larger when the agent thought it was on the left.'),
-    learn,prose('The next crossing chance uses both the learned tendency and the updated probability of still being on the left.'),choose);
+    workedProse('In this example, a reward nudges the move tendency toward the action taken. The adjustment is larger when the agent thought it was on the left.',
+      {reward:'reward','move tendency':'old','action taken':'move'}),
+    learn,workedProse('The next crossing chance uses both the learned tendency and the updated probability of still being on the left.',
+      {'next crossing chance':'nextMove','learned tendency':'updated'}),choose);
   root.replaceChildren(room,forecast,update,learning);
 }

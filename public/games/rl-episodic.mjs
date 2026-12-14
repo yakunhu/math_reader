@@ -23,31 +23,37 @@ const T=String.raw;
 const power=T`\gamma^k`, term=T`\gamma^{T-t-1}r_{T-1}`;
 const mean=T`\mathbb{E}[N]`, stop=T`1-\gamma`, duration=T`\tau`, tick=T`\Delta t`;
 const lifetime=T`1/(1-\gamma)`;
+export const introTerms={'number of turns':['p15','N'],rewards:['1.6','r'],discount:['1.6',T`\gamma`]};
 export const equations=[
   {id:'1.6',page:14,name:'Return from now until the episode ends',
    latex:T`G_t\triangleq r_t+\gamma r_{t+1}+\gamma^2 r_{t+2}+\cdots+\gamma^{T-t-1}r_{T-1}`,
    links:[['G_t','return'],[term,'discount']],ref:['1.7','discount','Sum in 1.7'],
    explanation:'Add up the rewards from now until the episode ends. Each step of delay adds one factor of γ.',
+   terms:{'Add up':'+',rewards:'r','episode ends':'T',delay:['1.7','k'],γ:T`\gamma`},
    aliases:['episodic vs continual tasks chatbot episode variable length absorbing terminal state finite horizon average reward','discounted return reward to go gamma terminal reward 15 17 steps delay']},
   {id:'1.7',page:14,name:'The same return in two sums',
    latex:T`=\sum_{k=0}^{T-t-1}\gamma^k r_{t+k}=\sum_{j=t}^{T-1}\gamma^{j-t}r_j`,
    links:[[T`\gamma^k r_{t+k}`,'discount'],[T`\gamma^{j-t}r_j`,'discount']],ref:['1.6','discount','Last term of 1.6'],
    explanation:'Equation 1.7 counts that delay in two equivalent ways, starting from zero or using the reward’s actual time index.',
+   terms:{delay:'k',zero:'0','actual time index':'j'},
    aliases:['summation change of index reindex j k time offset discount factor discounting']},
   {id:'1.8',page:15,name:'One reward plus the remaining return',
    latex:T`G_t=r_t+\gamma(r_{t+1}+\gamma r_{t+2}+\cdots)=r_t+\gamma G_{t+1}`,
    links:[['G_t','return'],[T`\gamma G_{t+1}`,'discount']],ref:['1.6','return','Return from 1.6'],
    explanation:'Take out the immediate reward. Every remaining term has at least one factor of γ, and removing one leaves the return starting at the next step.',
+   terms:{'immediate reward':'r_t',γ:T`\gamma`,'return starting at the next step':'G_{t+1}'},
    aliases:['recursive relationship recursion immediate reward future reward next step myopic']},
   {id:'1.9',page:15,name:'Value under a policy',
    latex:T`V_\pi(s_t)=\mathbb{E}[G_t\mid\pi]`,
    links:[['G_t','return']],ref:['1.8','return','Return from 1.8'],
    explanation:'One run gives one return. Even from the same state, a policy can lead to different runs, so equation 1.9 averages their returns.',
+   terms:{'one return':'G_t',state:'s_t',policy:T`\pi`,averages:T`\mathbb{E}`,returns:'G_t'},
    aliases:['value function expected reward to go conditional expectation policy value']},
   // The chapter gives γ = 1 − 1/T in prose. Use a distinct random length N
   // here to avoid conflating its mean with the observed cutoff T in 1.6.
   {id:'p15',badge:'p. 15',page:15,name:'Expected duration · derived from the text',
    explanation:'Murphy also interprets γ as the chance of continuing for another step. With the same stopping chance at each step, the expected number of steps is the reciprocal of that chance.',
+   terms:{γ:T`\gamma`,'chance of continuing':T`\gamma`,'stopping chance':stop,'expected number of steps':mean,reciprocal:lifetime},
    latex:T`\mathbb{E}[N]=1/(1-\gamma),\tau=\mathbb{E}[N]\Delta t`,
    links:[[stop,'discount']],aliases:['time horizon stopping probability continuation survival lifetime seconds 0.95 0.1 2 expected steps duration discount factor']}
 ];
@@ -86,6 +92,16 @@ export const glossary={
   '/':['Division','The reciprocal of the per-step stopping probability gives the expected number of steps.'],
   ',':['Two related results','The first expression gives the mean length in steps. The second converts it to elapsed time.']
 };
+export const termGlosses={
+  r_t:['Immediate reward','The reward at the current step. It has no delay, so it enters the return at full weight.'],
+  G_t:glossary.G,
+  'G_{t+1}':['Next return','The sum of discounted rewards starting one step later. Multiplying it by γ expresses that return in today’s terms.'],
+  s_t:['Current state','The state at time t from which we compare possible runs under the same policy.'],
+  [stop]:['Stopping probability','Continuing and stopping are the two possible outcomes at each step. Subtracting the chance of continuing from one gives the chance of stopping.'],
+  [mean]:['Expected number of steps','Average the lengths of many episodes, counting the last step in each one.'],
+  [lifetime]:['Mean waiting time','When the chance of stopping is constant and positive, dividing one by that chance gives the expected number of steps.','Number','Expression']
+};
+
 export function contextualGloss(symbol,id) {
   if (id==='p15') return ({
     '𝔼':['Expected step count','Average the lengths of many episodes with the same chance of stopping at each step.'],

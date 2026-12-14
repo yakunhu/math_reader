@@ -23,19 +23,24 @@ export const equations = [
   {id:'1.1', name:'Value of a policy', latex:value + tex`=\mathbb{E}_{` + path + tex`}[\sum_{t=0}^T R(s_t,a_t)\mid s_0]`,
    links:[[value,'value'],[path,'path']],
    explanation:'The expectation averages the total reward over possible paths from the starting state.',
+   terms:{expectation:tex`\mathbb{E}`,'total reward':tex`\sum_{t=0}^TR(s_t,a_t)`,'possible paths':path,'starting state':'s_0'},
    aliases:['value function reward sum return expectation starting state','maximum expected utility principle']},
   {id:'1.2', name:'First step of a path', latex:path + tex`=\pi(a_0\mid s_0)p_{\mathrm{env}}(o_1\mid a_0)\delta(s_1=U(s_0,a_0,o_1))`,
    links:[[path,'path']],
    explanation:'Equation 1.2 starts to unpack the probability of one path. The δ term checks that the new state follows the update rule.',
+   terms:{'probability of one path':path,'δ term':tex`\delta`,'new state':'s_1','update rule':'U'},
    aliases:['trajectory path probability distribution policy environment observation delta state update']},
   {id:'1.3',name:'Second step', latex:tex`\times\pi(a_1\mid s_1)p_{\mathrm{env}}(o_2\mid a_1,o_1)\delta(s_2=U(s_1,a_1,o_2))`,
    explanation:'Multiply by the chance of the next action and observation. The new δ term checks the second state update.',
+   terms:{Multiply:tex`\times`,'chance of the next action':tex`\pi(a_1\mid s_1)`,observation:'o_2','δ term':tex`\delta`,'second state update':'U(s_1,a_1,o_2)'},
    aliases:['second step continuation product multiply transition']},
   {id:'1.4',name:'Third step and beyond',latex:tex`\times\pi(a_2\mid s_2)p_{\mathrm{env}}(o_3\mid a_{1:2},o_{1:2})\delta(s_3=U(s_2,a_2,o_3))\ldots`,
    explanation:'The same pattern repeats. The environment can now use a longer history of actions and observations.',
+   terms:{repeats:tex`\ldots`,environment:tex`p_{\mathrm{env}}`,actions:'a_{1:2}',observations:'o_{1:2}'},
    aliases:['third step history range indices ellipsis']},
   {id:'1.5',name:'Optimal policy',latex:tex`\pi^*=\operatorname{arg\,max}_\pi\mathbb{E}_{p_0(s_0)}[V_\pi(s_0)]`,
    explanation:'Use those path probabilities to compute the value in 1.1 for each starting state. Then average over starting states and choose the policy with the highest average.',
+   terms:{'path probabilities':['1.2',path],value,'starting state':'s_0',average:tex`\mathbb{E}`,'starting states':'p_0(s_0)',choose:tex`\operatorname{arg\,max}`,'policy with the highest average':tex`\pi^*`},
    links:[[value,'value']],aliases:['argmax arg max optimal best policy compare initial state distribution expected utility']}
 ];
 export const reference = {...source, equations:equations.map(({id,latex})=>({id,latex})),
@@ -76,6 +81,22 @@ export const glossary = {
   '−':['Subtraction','Subtract the second amount from the first.'],
   '≈':['Approximate equality','The displayed result is rounded. The calculation uses unrounded values.'],
   '·':['Multiplication','Multiply the probability by its payoff or by the next factor.']
+};
+
+export const termGlosses = {
+  [value]:glossary.V,
+  [path]:['Path probability','The probability of this sequence of actions and states given the initial state and the policy. It weights the path’s total reward in equation 1.1.'],
+  [tex`\sum_{t=0}^TR(s_t,a_t)`]:['Total reward','Add the rewards along one path from step 0 through step T, before averaging over paths.'],
+  s_0:['Starting state','The state the agent is in before taking its first action.'],
+  s_1:['Next state','The state after the first action and observation. The update rule determines which next state is consistent with them.'],
+  [tex`\pi(a_1\mid s_1)`]:['Action probability','The probability that the policy chooses action a₁ in state s₁.'],
+  o_2:['Second observation','The information the agent receives after taking action a₁.'],
+  'U(s_1,a_1,o_2)':['Second state update','Apply the update rule to state s₁, action a₁ and observation o₂ to get state s₂.'],
+  [tex`p_{\mathrm{env}}`]:['Observation model','The environment assigns probabilities to possible observations given the actions and readings so far.'],
+  'a_{1:2}':['Action history','The actions at steps 1 and 2, in order.'],
+  'o_{1:2}':['Observation history','The observations at steps 1 and 2, available before the third observation.'],
+  'p_0(s_0)':['Starting distribution','The probability assigned to each starting state. It determines how much that state’s value contributes to the policy average.'],
+  [tex`\pi^*`]:['Optimal policy','A policy that maximizes the expected value over the distribution of starting states.','Policy','Function']
 };
 
 export const controls = [

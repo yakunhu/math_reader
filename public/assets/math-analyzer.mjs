@@ -157,6 +157,18 @@ export function showMathMode(concrete,symbolic,worked,inputs) {
   worked.hidden=inputs.hidden=!concrete;
 }
 
+// Match f(x) and f(g(x)), but not products such as f(x)g(y).
+function singleCall(items) {
+  if (items[1]?.base.symbol!=='(') return false;
+  let depth=0;
+  for (let i=1;i<items.length;i++) {
+    const symbol=items[i].base.symbol;
+    if (symbol==='(') depth++;
+    if (symbol===')' && --depth===0) return i===items.length-1;
+  }
+  return false;
+}
+
 // Annotate authored phrases before applying prose emphasis. All other words
 // stay ordinary text, so the dictionary can still span a link boundary.
 export function linkMathTerms(paragraph,terms,{id,concrete=false}={}) {
@@ -176,7 +188,14 @@ export function linkMathTerms(paragraph,terms,{id,concrete=false}={}) {
     else {
       const [formula,latex]=Array.isArray(target)?target:[id,target];
       term.dataset.equation=formula;
-      term.dataset.latex=parseLatex(latex).slice();
+      const parsed=parseLatex(latex);
+      term.dataset.latex=parsed.slice();
+      // A click on G can point back to G_t. A click on t should not.
+      const {items}=parsed.tree;
+      const head=items[0]?.base;
+      const named=head?.tag==='mi' || head?.raw?.startsWith('\\operatorname');
+      if (['∑','∏','𝔼'].includes(head?.symbol) || (named && (items.length===1 || singleCall(items))))
+        term.dataset.head=head.raw;
     }
     parts.push(text.slice(cursor,start),term);
     cursor=start+phrase.length;
@@ -331,14 +350,17 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
   const doc=root.ownerDocument;
   const unavailable='[hidden], details:not([open])';
   const all = () => [...root.querySelectorAll('math[data-formula]')];
-  function highlightLinks(active,latex) {
+  function highlightLinks(active,latex,matchedFormulas) {
     for (const control of inputs?.querySelectorAll('[data-role-key]') || []) {
       const on=active.has(control.dataset.roleKey);
       control.toggleAttribute('data-highlighted',on);
       if (control.matches('button')) control.setAttribute('aria-pressed',String(on));
     }
     for (const term of root.querySelectorAll('.math-term')) {
-      const on=term.dataset.key ? active.has(term.dataset.key) : term.dataset.latex===latex;
+      const {key,equation,head}=term.dataset;
+      const on=key ? active.has(key) : matchedFormulas ?
+        matchedFormulas.has(equation) && (term.dataset.latex===latex || head===latex) :
+        term.dataset.latex===latex;
       term.setAttribute('aria-pressed',String(on));
     }
   }
@@ -366,13 +388,16 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
   // Pointer capture retargets a completed formula click to the board. Check
   // where the gesture began, and never clear on a scroll or a text drag.
   const keep='[data-symbol],.math-term,[data-keep-selection],.define-passages p,.define-words,button,[role=button],a,input,output,label,textarea,select,summary,[contenteditable]';
-  let awayStart;
+  let awayStart,termStart;
+  const dragged=(start,event)=>Math.hypot(event.clientX-start.x,event.clientY-start.y)>6;
   doc.addEventListener('pointerdown',event=>{
     if (!event.isPrimary) return;
-    awayStart=event.button===0 && !event.target.closest(keep) ? {x:event.clientX,y:event.clientY} : null;
+    const start=event.button===0 ? {x:event.clientX,y:event.clientY} : null;
+    awayStart=event.target.closest(keep) ? null : start;
+    termStart=event.target.closest('.math-term') ? start : null;
   },true);
   doc.addEventListener('click',event=>{
-    if (event.detail && (!awayStart || Math.hypot(event.clientX-awayStart.x,event.clientY-awayStart.y)>6)) return;
+    if (event.detail && (!awayStart || dragged(awayStart,event))) return;
     if (selected && !event.target.closest(keep) && doc.getSelection()?.isCollapsed) clear();
   },true);
   // A prose link names a complete term. Do not match w_t inside w_{t+1}
@@ -380,6 +405,8 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
   function matchesTerm(math,glyphs,i,length,latex) {
     const end=i+length-1;
     if (!glyphs[end] || formulas.get(math).slice(i,end)!==latex) return false;
+    // A single index such as T in the exponent T−t−1 is selectable by itself.
+    if (length===1) return true;
     const script=glyphs[end].closest('msub,msup,msubsup');
     return !script || script.firstElementChild===glyphs[end] || !script.contains(glyphs[end+1] || null);
   }
@@ -425,7 +452,9 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
       }
     }
     const latex=chunks.map(c=>c.latex).join('\n');
-    highlightLinks(active,latex);
+    const matchedFormulas=keys.length===1 && !phrase && !active.size ?
+      new Set([...marked].map(node=>node.closest('math').dataset.formula)) : null;
+    highlightLinks(active,latex,matchedFormulas);
     return {chunks,latex,keys,...(phrase && {phrase})};
   }
   function commit(start,end,manual=true,phrase) {
@@ -520,7 +549,8 @@ export function bindAnalyzer(root, {inspect, explain, inputs, onClear, onPhrase,
   root.addEventListener('click',e=>{
     const term=e.target.closest('.math-term');
     if (term) {
-      if (term.closest('.define-passages') || (e.detail && !doc.getSelection().isCollapsed)) return;
+      if (term.closest('.define-passages')) return;
+      if (e.detail && (!doc.getSelection().isCollapsed || (termStart && dragged(termStart,e)))) return;
       const {key,equation,latex}=term.dataset;
       const target=key?glyphFor(key,term):all().find(m=>m.dataset.formula===equation);
       if (!target || target.closest(unavailable)) return;

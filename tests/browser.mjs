@@ -137,6 +137,7 @@ try {
     assert.equal(await page.locator('#roundSelect option').count(),9);
     assert.equal(await page.locator('nav a').count(),1);
     assert.equal(await page.locator('#equations article').count(),scenarios[i].equations.length);
+    assert.equal(await page.locator('#equations article:not(:has(p .math-term))').count(),0,scenarios[i].title);
     assert.equal(await page.locator('#symbolic .legend,#equations [data-link]').count(),0);
     // Let outgoing selection highlights fade when switching from Concrete.
     await page.locator('#equations').evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished)));
@@ -149,12 +150,51 @@ try {
       const [dest,anchor]=eq.ref;
       assert.ok(await page.locator('[data-eq="'+dest+'"] [data-equation-anchor="'+anchor+'"]').count());
     }
+    const beforeLinks=sent.length;
+    if (scenarios[i].scenarioId==='maximum-expected-utility') {
+      const paths=page.locator('[data-eq="1.1"] .math-term').filter({hasText:'possible paths'});
+      await paths.click();
+      assert.equal(await page.textContent('#meaningTitle'),'Path probability');
+      await page.click('[data-eq="1.1"] [data-symbol="∑"]');
+      assert.equal(await page.textContent('[data-eq="1.1"] .math-term[aria-pressed=true]'),'total reward');
+      const [x,y]=await center(paths);
+      await page.mouse.move(x-15,y);
+      await page.mouse.down();
+      await page.mouse.move(x+15,y,{steps:6});
+      await page.mouse.up();
+      assert.equal(await page.textContent('#meaningTitle'),'Summation');
+    }
+    if (scenarios[i].scenarioId==='episodic-vs-continual-tasks') {
+      await page.click('[data-eq="1.6"] .math-term[data-latex="T"]');
+      assert.equal(await page.getAttribute('#preview math','aria-label'),'T');
+      const next=page.locator('[data-eq="1.8"] .math-term').filter({hasText:'return starting'});
+      await next.click();
+      assert.equal(await page.getAttribute('#preview math','aria-label'),'G_{t+1}');
+      await page.click('[data-eq="1.9"] [data-symbol="t"]');
+      assert.equal(await next.getAttribute('aria-pressed'),'false');
+      await page.click('[data-eq="1.9"] [data-symbol="G"]');
+      assert.equal(await next.getAttribute('aria-pressed'),'true');
+    }
+    if (scenarios[i].scenarioId==='universal-model') {
+      await page.locator('[data-eq="1.10"] .math-term').filter({hasText:'history'}).click();
+      assert.equal(await page.getAttribute('#preview math','aria-label'),'h_t');
+      assert.equal(await page.locator('[data-eq="memory"] .origin').count(),2);
+    }
     if (scenarios[i].scenarioId==='goal-conditioned-mdps') {
       await page.click('[data-eq="1.22"] .ref');
       await page.waitForSelector('[data-eq="goal-dense"].flash');
     }
     await page.click('#concrete');
     assert.ok(await page.locator('#worked math').count());
+    assert.ok(await page.locator('#worked p .math-term').count(),scenarios[i].title);
+    if (scenarios[i].scenarioId==='maximum-expected-utility') {
+      const fixed=page.locator('#worked p [data-key="inside-pay"]');
+      await fixed.click();
+      assert.ok(await page.locator('#worked math [data-role-key="inside-pay"].origin').count());
+      await page.locator('#worked math [data-role-key="inside-pay"]').first().click();
+      assert.equal(await fixed.getAttribute('aria-pressed'),'true');
+    }
+    assert.equal(sent.length,beforeLinks);
     assert.ok(await page.isHidden('#symbolic'));
   }
   await open(5,'concrete');

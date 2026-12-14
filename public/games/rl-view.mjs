@@ -116,6 +116,11 @@ $('book').title=source.title;
 window.ArcadeGames = {[gameId]:{name:"RL Murphy '25",scenarios:scenarios.map(s=>({
   id:s.scenarioId,title:s.title,equations:s.equations,sources:[...(s.sources||[s.source]),s.example]
 }))}};
+if (scenarioId==='maximum-expected-utility') {
+  linkMathTerms($('worked').querySelector('p'),{
+    'chance of working outside':'action-0','fixed amount':'inside-pay','pays only on dry days':'dry-pay'
+  },{concrete:true});
+}
 if (scenario.intro) {
   const intro=prose(scenario.intro,'section-intro');
   linkAbstract(intro,scenario.introTerms);
@@ -728,10 +733,12 @@ function numericalExample() {
   comparison.append(verdict);
   $('numbers').replaceChildren();
   for (const line of workedLines(values)) {
-    if (line.id==='factor0') $('numbers').append(prose('Follow one path from a dry start. Each row multiplies the job probability, the next weather probability and a state check of 1. The last observation comes after the final paid shift.','path-note'));
+    if (line.id==='factor0') $('numbers').append(workedProse('Follow one path from a dry start. The first row multiplies the job probability, the next weather probability and a state check of 1. The last observation comes after the final paid shift.',
+      {'one path':'path','job probability':'action-0','next weather probability':'weather-0','state check':'check-0'},'path-note'));
     $('numbers').append(numericalRow(line));
   }
-  $('numbers').append(prose('Each mix averages the two fixed policies above, so one endpoint always achieves the maximum. If both endpoints pay the same, every mix ties.','path-note'));
+  $('numbers').append(workedProse('Each mix averages the two fixed policies above, so one endpoint always achieves the maximum. If both endpoints pay the same, every mix ties.',
+    {'Each mix':'average','one endpoint':'optimum'},'path-note'));
 }
 function syncControls() {
   for (const [key,,min,max,,,unit] of controls) {
