@@ -27,37 +27,41 @@ body:has(#tourHighlight[open]) {overflow:hidden}
 #tourHeading {text-wrap:balance}
 #tourPractice {
   position:relative;display:grid;place-items:center;margin:17px 0 10px;
-  background:#ecf5ee;border:1px solid #c7ded3;border-radius:11px;padding:12px 4px;gap:9px;
+  background:#ecf5ee;border:1px solid #c7ded3;border-radius:11px;padding:14px 10px;
   user-select:none;-webkit-user-select:none
 }
-#tourExample {width:min(100%,216px);font-size:clamp(27px,7vw,32px);touch-action:none}
+#tourExample {width:min(100%,336px);min-width:0;font-size:clamp(23px,7.3vw,32px);touch-action:none}
 #tourExample math {display:block;width:100%;padding:0}
-#tourExample mrow {display:grid;grid-template-columns:repeat(6,1fr)}
+#tourExample mrow {
+  display:grid;grid-template-columns:1.6fr .8fr 1.6fr .8fr 1.2fr 1.4fr .7fr 1.6fr .65fr 1fr .65fr
+}
+#tourExample msub {display:grid;grid-template-columns:60% 40%}
 #tourExample [data-symbol] {
   display:grid;place-items:center;height:44px;border-radius:5px;
   font-family:'Cambria Math',Georgia,serif;font-style:normal;text-transform:none
 }
+#tourExample msub > :first-child {justify-items:end}
+#tourExample msub > :last-child {justify-items:start;font-size:.68em;padding-top:.85em}
 #tourScenarios em {font-style:normal}
-#tourSource {letter-spacing:.08em}
 #tourFeedback {min-height:70px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
-#tourTerm {color:var(--teal);font-size:14px}
-#tourTerm:not(:empty) {margin-bottom:3px}
-#tourTerm:empty + p {color:#506b6d;font-size:13px;text-align:center}
+#tourFeedback[data-hint] p {color:#506b6d;font-size:13px;text-align:center}
 #tourFeedback[aria-busy=true] p {color:var(--muted-ink)}
 .tour-pointer {display:none}
 @media (prefers-reduced-motion:no-preference) {
   [data-preview] .tour-pointer {
-    display:block;pointer-events:none;position:absolute;top:42%;left:50%;
-    --cell:min(calc((100% - 8px) / 6),36px);
-    filter:drop-shadow(0 2px 2px #23423935);margin-left:calc(-2.5 * var(--cell));
+    display:block;pointer-events:none;position:absolute;top:50%;left:50%;
+    --cell:min(calc((100% - 20px) / 12),28px);
+    filter:drop-shadow(0 2px 2px #23423935);margin-left:calc(.7 * var(--cell));
     animation:tour-click 2.6s both
   }
-  [data-preview="click"] [data-symbol="c"] {animation:tour-match 2.6s}
+  [data-preview="click"] [data-symbol="𝔼"] {animation:tour-match 2.6s}
   [data-preview="drag"] .tour-pointer {animation:tour-cursor 3.2s both}
-  [data-preview="drag"] [data-index="2"] {animation:tour-first 3.2s}
-  [data-preview="drag"] [data-index="3"] {animation:tour-open 3.2s}
-  [data-preview="drag"] [data-index="4"] {animation:tour-context 3.2s}
-  [data-preview="drag"] [data-index="5"] {animation:tour-last 3.2s}
+  [data-preview="drag"] [data-index="7"] {animation:tour-first 3.2s}
+  [data-preview="drag"] [data-index="8"] {animation:tour-open 3.2s}
+  [data-preview="drag"] :is([data-index="9"],[data-index="10"]) {animation:tour-return 3.2s}
+  [data-preview="drag"] [data-index="11"] {animation:tour-given 3.2s}
+  [data-preview="drag"] [data-index="12"] {animation:tour-policy 3.2s}
+  [data-preview="drag"] [data-index="13"] {animation:tour-last 3.2s}
   @keyframes tour-click {
     0%,100% {opacity:0}
     13%,80% {opacity:1}
@@ -67,14 +71,16 @@ body:has(#tourHighlight[open]) {overflow:hidden}
   @keyframes tour-cursor {
     0%,100% {opacity:0}
     8%,87% {opacity:1}
-    0%,30% {margin-left:calc(-.5 * var(--cell))}
-    74%,100% {margin-left:calc(2.5 * var(--cell))}
+    0%,30% {margin-left:calc(.7 * var(--cell));animation-timing-function:linear}
+    74%,100% {margin-left:calc(5.675 * var(--cell))}
   }
   @keyframes tour-first {0%,16%,100% {background:transparent} 18%,89% {background:#ffbd46}}
   @keyframes tour-match {0%,26%,100% {background:transparent} 28%,86% {background:#ffda87}}
-  @keyframes tour-open {0%,42%,100% {background:transparent} 44%,89% {background:#ffbd46}}
-  @keyframes tour-context {0%,50%,100% {background:transparent} 52%,89% {background:#ffbd46}}
-  @keyframes tour-last {0%,63%,100% {background:transparent} 65%,89% {background:#ffbd46}}
+  @keyframes tour-open {0%,35%,100% {background:transparent} 37%,89% {background:#ffbd46}}
+  @keyframes tour-return {0%,42%,100% {background:transparent} 44%,89% {background:#ffbd46}}
+  @keyframes tour-given {0%,56%,100% {background:transparent} 58%,89% {background:#ffbd46}}
+  @keyframes tour-policy {0%,61%,100% {background:transparent} 63%,89% {background:#ffbd46}}
+  @keyframes tour-last {0%,70%,100% {background:transparent} 72%,89% {background:#ffbd46}}
 }
 .scenario-controls {position:relative}
 .scenario-controls:has(#tourScenarios:not([hidden])) .scenario-name {

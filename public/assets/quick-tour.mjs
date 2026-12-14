@@ -3,11 +3,14 @@ import {tourExample} from '../games/rl-scenarios.mjs';
 
 const {scenario,equation}=tourExample;
 const definitions={
-  c:'The hidden wind for this level. It can be a headwind or a tailwind, and it stays the same until the next level.',
-  '∼':'The game randomly chooses a wind direction using the probabilities in p(c).',
-  p:'This function gives the probability of each possible wind direction.',
-  '(':'This marks the start of the input to p. Here the input is a possible wind direction.',
-  ')':'This marks the end of the input to p. Together, p(c) describes the probabilities of the possible winds.'
+  '𝔼':'The expected value is a weighted average. Multiply each possible return by its probability, then add the results.',
+  'π':'A policy assigns a probability to each possible action in a given state. Both occurrences of π refer to the same policy.',
+  '∣':'Read this as “given.” Here it means we calculate the average assuming the agent follows policy π.',
+  G:'Gₜ is the return, the sum of rewards from time t onward, with future rewards discounted.',
+  t:'The time index. The state and the return are both measured starting at step t.',
+  '=':'The value of the state on the left equals the expected return on the right.',
+  '(':'This opens the input to the value function. Here the input is the state at time t.',
+  ')':'This closes the input to the value function.'
 };
 
 export function bindQuickTour(explainSelection) {
@@ -22,15 +25,14 @@ export function bindQuickTour(explainSelection) {
   }
 
   // Use the lesson's selection engine, but keep practice separate from the lesson.
-  byId('tourSource').textContent=scenario.title;
   renderMath(example,equation.latex,{id:equation.id});
   let step,request;
   function cancelRequest() {
     request?.abort();
     request=undefined;
   }
-  function showAnswer(label,text,busy=false) {
-    byId('tourTerm').textContent=label;
+  function showAnswer(text,busy=false) {
+    delete feedback.dataset.hint;
     byId('tourMeaning').textContent=text;
     feedback.setAttribute('aria-busy',String(busy));
   }
@@ -43,27 +45,27 @@ export function bindQuickTour(explainSelection) {
       stopPreview();
       if (keys.length===1) {
         const symbol=keys[0];
-        showAnswer(symbol+' · '+scenario.glossary[symbol][0],definitions[symbol]);
+        showAnswer(definitions[symbol] ?? scenario.glossary[symbol][1]);
       } else if (step===1) {
-        showAnswer('','Try one symbol here. The next step covers dragging.');
+        showAnswer('Try one symbol here. The next step covers dragging.');
       }
     },
     async explain(selection) {
       if (step!==2) return;
       const controller=new AbortController();
       request=controller;
-      const label=selection.keys.join('').replace('∼',' ∼ ').trim()+' · AI explanation';
-      showAnswer(label,'Reading your selection…',true);
+      showAnswer('Reading your selection…',true);
       try {
         const reply=await explainSelection(selection,controller.signal);
-        if (!controller.signal.aborted) showAnswer(label,reply);
+        if (!controller.signal.aborted) showAnswer(reply);
       } catch (error) {
-        if (!controller.signal.aborted) showAnswer(label,error.message);
+        if (!controller.signal.aborted) showAnswer(error.message);
       }
     },
     onClear() {
       cancelRequest();
-      showAnswer('',step===1?'Matching symbols light up together.':'When you release, AI explains the highlighted part.');
+      showAnswer(step===1?'Matching symbols light up together.':'When you release, AI explains the highlighted part.');
+      feedback.dataset.hint='';
     }
   });
   example.addEventListener('pointerdown',stopPreview,true);
@@ -80,10 +82,10 @@ export function bindQuickTour(explainSelection) {
     byId('tourPrev').hidden=step===1;
     if (step===1) {
       heading.textContent=touch?'Tap to define a symbol':'Click to define a symbol';
-      instructions.textContent=touch?'Tap c to see what stays hidden during a level.':'Click c to see what stays hidden during a level.';
+      instructions.textContent=(touch?'Tap':'Click')+' 𝔼 to see what it means.';
     } else {
       heading.textContent='Drag to highlight multiple terms';
-      instructions.textContent=(touch?'Drag your finger':'Click and drag')+' across p(c), from p to the closing parenthesis.';
+      instructions.textContent=(touch?'Drag your finger':'Click and drag')+' from 𝔼 to the closing bracket.';
     }
     sample.clear();
     practice.dataset.preview=step===1?'click':'drag';

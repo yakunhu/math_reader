@@ -22,4 +22,4 @@ export const scenarios=[
   {...belief,file:'rl-belief.mjs',pages:'20–21',legend:{transition:'Belief / α',signal:'Evidence / β',weight:'Parameters'}}
 ];
 export const byScenario=new Map(scenarios.map(s=>[s.scenarioId,s]));
-export const tourExample={scenario:contextual,equation:contextual.equations.find(eq=>eq.id==='ctx-draw')};
+export const tourExample={scenario:episodic,equation:episodic.equations.find(eq=>eq.id==='1.9')};

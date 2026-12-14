@@ -26,7 +26,7 @@ try {
     if(down) return route.fulfill({status:503,json:{error:demoMessage}});
     if (body.context.kind==='tour') {
       if (holdTour) await holdTour;
-      return route.fulfill({json:{reply:'p(c) tells you how likely each wind direction is before the game picks a headwind or a tailwind for the level.'}});
+      return route.fulfill({json:{reply:'Starting in state sₜ and following policy π, average the possible discounted returns, weighting each by its probability.'}});
     }
     const reply=body.context.kind==='definition'?
       'The posterior is your revised distribution over plausible models after accounting for the outcomes you have seen.':
@@ -54,13 +54,19 @@ try {
   };
   assert.equal(await page.textContent('#tourHeading'),'Click to define a symbol');
   assert.match(await page.textContent('#tourStep'),/1 of 3/);
-  assert.match(await page.textContent('#tourSource'),/1\.2\.4 Contextual MDPs/);
+  assert.equal(await page.locator('#tourSource,#tourTerm').count(),0);
+  assert.equal(await page.getAttribute('#tourExample math','data-formula'),'1.9');
+  assert.doesNotMatch(await page.innerText('#tourHighlight'),/Episodic vs continual tasks/);
   assert.equal(await glyph(0).evaluate(el=>getComputedStyle(el).fontStyle),'normal');
   assert.equal(await glyph(0).evaluate(el=>getComputedStyle(el).textTransform),'none');
-  for (const [i,definition] of [[0,/hidden wind/],[1,/randomly/],[2,/probability/],[3,/start/],[5,/end/],[4,/hidden wind/]]) {
+  const meanings=[/discounted return/,/policy assigns/,/opens/,/information/,/time index/,/closes/,/equals/,
+    /weighted average/,/Begin/,/sum of rewards/,/time index/,/given/,/policy assigns/,/End/];
+  for (const [i,definition] of meanings.entries()) {
     await glyph(i).click();
     assert.match(await page.textContent('#tourMeaning'),definition);
+    assert.equal(await page.innerText('#tourFeedback'),await page.innerText('#tourMeaning'));
   }
+  await glyph(12).click();
   assert.equal(await page.locator('#tourExample [aria-pressed="true"]').count(),2);
   await page.click('#tourNext');
   assert.match(await page.textContent('#tourStep'),/2 of 3/);
@@ -68,20 +74,21 @@ try {
   assert.equal(await page.locator('#tourExample .origin').count(),0);
   await glyph(1).click();
   assert.equal(sent.length,0);
-  await page.mouse.move(...await center(glyph(2)));
+  await page.mouse.move(...await center(glyph(7)));
   await page.mouse.down();
-  await page.mouse.move(...await center(glyph(5)),{steps:8});
+  await page.mouse.move(...await center(glyph(13)),{steps:12});
   assert.equal(sent.length,0);
   await page.mouse.up();
-  assert.equal(await page.locator('#tourExample .origin').count(),4);
-  await page.waitForFunction(()=>document.querySelector('#tourMeaning').textContent.includes('tailwind'));
-  assert.match(await page.innerText('#tourFeedback'),/p\(c\)/);
+  assert.equal(await page.locator('#tourExample .origin').count(),7);
+  await page.waitForFunction(()=>document.querySelector('#tourMeaning').textContent.includes('discounted returns'));
+  assert.equal(await page.innerText('#tourFeedback'),await page.innerText('#tourMeaning'));
   assert.equal(sent.length,1);
   assert.equal(sent[0].context.kind,'tour');
-  assert.equal(sent[0].context.selection.latex,'p(c)');
-  assert.equal(sent[0].scenario,'contextual-mdps');
-  assert.equal(sent[0].step,'ctx-draw');
+  assert.equal(sent[0].context.selection.latex,String.raw`\mathbb{E}[G_t\mid\pi]`);
+  assert.equal(sent[0].scenario,'episodic-vs-continual-tasks');
+  assert.equal(sent[0].step,'1.9');
   assert.equal(sent[0].context.values,undefined);
+  await page.mouse.move(1,1);
   await shot('tour');
   await page.click('#tourNext');
   assert.ok(await page.isVisible('#tourScenarios'));
@@ -92,14 +99,14 @@ try {
   let release;
   holdTour=new Promise(resolve=>{release=resolve;});
   const pendingTour=page.waitForRequest(r=>r.url().endsWith('/api/tutor') && r.method()==='POST');
-  await glyph(5).dragTo(glyph(2));
+  await glyph(13).dragTo(glyph(7));
   await pendingTour;
   await page.click('#tourPrev');
   release();
   holdTour=null;
   assert.match(await page.textContent('#tourStep'),/1 of 3/);
-  await glyph(3).click();
-  assert.match(await page.textContent('#tourMeaning'),/start of the input/);
+  await glyph(7).click();
+  assert.match(await page.textContent('#tourMeaning'),/weighted average/);
   await page.click('#tourNext');
   await page.click('#tourNext');
   await page.selectOption('#roundSelect',scenarios[5].scenarioId);
@@ -216,7 +223,7 @@ try {
   await page.reload({waitUntil:'networkidle'});
   await page.click('#tourStart');
   await page.click('#tourNext');
-  await glyph(2).dragTo(glyph(5));
+  await glyph(7).dragTo(glyph(13));
   await page.waitForFunction(()=>document.querySelector('#tourMeaning').textContent.includes('unavailable'));
   assert.equal(sent.at(-1).context.kind,'tour');
   assert.equal(await page.textContent('#tourMeaning'),demoMessage);

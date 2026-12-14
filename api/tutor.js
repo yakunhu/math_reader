@@ -55,8 +55,8 @@ async function buildRequest(body,scenario) {
   // Use the tour's actual example even when a different lesson is open behind it.
   if (c.kind==='tour') {
     return {model,reasoning:{effort},store:false,max_output_tokens:650,
-      instructions:'Define the selected expression for a beginner using the headwind and tailwind example. Explain a fragment in the context of the equation. Use one plain sentence up to 28 words, without markup or citations. Use upright c, ∼ and p(c).',
-      input:JSON.stringify({source:scenario.source,example:scenario.example.summary,
+      instructions:'Explain the selected part of the equation for a beginner. For the whole expectation, explain the probability-weighted average of discounted returns from the current state under policy π. Use one plain sentence up to 28 words without markup, titles, or citations. Use Unicode symbols such as 𝔼, Gₜ, sₜ and π.',
+      input:JSON.stringify({source:scenario.source,explanation:tourExample.equation.explanation,
         equation:tourExample.equation.latex,selection:c.selection.latex})};
   }
   const search=c.kind==='search';
