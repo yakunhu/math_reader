@@ -28,7 +28,7 @@ Try [Goal-conditioned MDPs](https://math-reader-gamma.vercel.app/#rl-murphy-2025
 <details>
 <summary>See the tour, dictionary, experiments and Ask AI → Notes workflow</summary>
 
-These are captures of the running reader. The dictionary and tutor use sample replies for the screenshots.
+These are captures of the running reader. The tour, dictionary and tutor screenshots use sample AI replies.
 
 | [Practice highlighting](docs/tour.png) | [Define a phrase](docs/dictionary.png) |
 | --- | --- |

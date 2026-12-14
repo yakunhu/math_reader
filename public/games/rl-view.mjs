@@ -1,7 +1,7 @@
 import {renderEquation, renderMath, linkMathTerms, bindAnalyzer, tutorContext, bindDefinitionPicker, bindTapAfterDrag, mathType, renderMathType, showMathMode} from '../assets/math-analyzer.mjs';
 import {abstractType,abstractKind,abstractTypes,concreteKind,concreteTypes} from './rl-types.mjs';
 import {mountGameNotes} from '../assets/math-notes.js';
-import {gameId,scenarios,byScenario} from './rl-scenarios.mjs';
+import {gameId,scenarios,byScenario,tourExample} from './rl-scenarios.mjs';
 import {renderExamples} from './rl-episodic-view.mjs';
 import {renderMaze} from './rl-universal-view.mjs';
 import {renderForecast} from './rl-pomdp-view.mjs';
@@ -311,8 +311,10 @@ function grounding() {
 // Serialize requests and ignore stale answers.
 // A later selection never receives a reply intended for an earlier one.
 function ask(question,model='sol',extra={},signal,active=()=>true) {
-  const body=JSON.stringify({game:gameId,scenario:scenarioId,step:selection?.chunks[0].id,question,model,
-    context:{...extra,...grounding()}});
+  const practice=extra.kind==='tour';
+  const body=JSON.stringify({game:gameId,scenario:practice?tourExample.scenario.scenarioId:scenarioId,
+    step:practice?tourExample.equation.id:selection?.chunks[0].id,
+    question,model,context:practice?extra:{...extra,...grounding()}});
   const request=pending.then(async()=>{
     if (!active() || signal?.aborted) return '';
     await status;
@@ -946,4 +948,5 @@ rememberArcadePanels('arcade.math.panels',()=>({
   openAsk(saved.ask);
 },()=>scenario===scenarios[0]?gameId:gameId+'/'+scenarioId);
 if (destination && eqRows.has(destination.eq)) jump(destination.eq);
-bindQuickTour();
+bindQuickTour((selection,signal)=>ask('What does this part of the practice equation mean?',
+  'sol',{kind:'tour',selection},signal));

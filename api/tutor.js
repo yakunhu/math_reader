@@ -1,8 +1,10 @@
 import {readFile} from 'node:fs/promises';
-import {byScenario,gameId,scenarios} from '../public/games/rl-scenarios.mjs';
+import {byScenario,gameId,scenarios,tourExample} from '../public/games/rl-scenarios.mjs';
+import {parseLatex} from '../public/assets/math-analyzer.mjs';
 import {demoMessage,localMessage} from '../public/assets/availability.mjs';
 
 const models=new Map([['sol',['gpt-6.2-sol','low']],['astra',['gpt-6.3-astra','xhigh']]]);
+const tourFormula=parseLatex(tourExample.equation.latex);
 const instructions=[
   'You are the Math Reader tutor for Kevin Murphy’s Reinforcement Learning: An Overview.',
   'Only help with the selected lesson, math, notes, calculator and scenario search. Decline unrelated requests briefly.',
@@ -50,6 +52,13 @@ async function readRequest(req) {
 async function buildRequest(body,scenario) {
   const [model,effort]=models.get(body.model);
   const {question,step,context:c}=body;
+  // Use the tour's actual example even when a different lesson is open behind it.
+  if (c.kind==='tour') {
+    return {model,reasoning:{effort},store:false,max_output_tokens:650,
+      instructions:'Define the selected expression for a beginner using the headwind and tailwind example. Explain a fragment in the context of the equation. Use one plain sentence up to 28 words, without markup or citations. Use upright c, ∼ and p(c).',
+      input:JSON.stringify({source:scenario.source,example:scenario.example.summary,
+        equation:tourExample.equation.latex,selection:c.selection.latex})};
+  }
   const search=c.kind==='search';
   const data=search?{query:c.description,cases:scenarios.flatMap(s=>s.equations.map(q=>[q.id,s.title,q.name]))}:{
     question,step,section:scenario.title,reference:scenario.reference,
@@ -84,6 +93,14 @@ export default async function tutor(req,res) {
   if(!scenario || body.game!==gameId || !models.has(body.model) || !body.context || typeof body.context!=='object' ||
      typeof body.question!=='string' || !body.question.trim() || body.question.length>4000)
     return send(res,400,{error:'Select a lesson and ask a short question.'});
+  if(body.context.kind==='tour') {
+    const selected=body.context.selection;
+    const {from,to}=selected?.chunks?.[0] || {};
+    if(body.scenario!==tourExample.scenario.scenarioId || body.step!==tourExample.equation.id ||
+       !Number.isInteger(from) || !Number.isInteger(to) || from<0 || to<=from || to>=tourFormula.tokens.length ||
+       selected.latex!==tourFormula.slice(from,to))
+      return send(res,400,{error:'Drag across two or more symbols in the practice equation.'});
+  }
   if(!enabled) return unavailable();
   if(hosted && !admit(req.headers['x-real-ip']||req.socket?.remoteAddress||'visitor'))
     return send(res,429,{error:'The tutor is busy. Please try again in a minute.'});

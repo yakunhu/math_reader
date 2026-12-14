@@ -40,7 +40,7 @@
         <div class="scenario-controls">
           <label class="scenario-name" for="roundSelect"><select id="roundSelect" aria-label="Scenarios"></select></label>
           <section id="tourScenarios" class="tour-card" aria-labelledby="tourChoose" data-keep-selection hidden>
-            <div class="tour-step">Quick tour · 2 of 2</div>
+            <div class="tour-step">Quick tour · 3 of 3</div>
             <h2 id="tourChoose">Switch scenarios</h2>
             <p id="tourChooseText" data-game-prose>Click the title or the down arrow above, then choose another section from the dropdown.</p>
             <div class="tour-actions">
@@ -129,17 +129,22 @@
   </footer>
 </div>
 <dialog id="tourHighlight" class="tour-card" aria-labelledby="tourHeading" aria-describedby="tourInstructions" data-keep-selection>
-  <div class="tour-step">Quick tour · 1 of 2</div>
-  <h2 id="tourHeading" tabindex="-1" autofocus>Highlight an expression</h2>
-  <p id="tourInstructions" data-game-prose>Click a symbol to highlight every match. Then click and drag across x + y.</p>
+  <div class="tour-step" id="tourStep"></div>
+  <h2 id="tourHeading" tabindex="-1" autofocus></h2>
+  <p id="tourInstructions"></p>
   <div id="tourPractice">
     <div id="tourExample"></div>
+    <span id="tourSource" class="small-label"></span>
     <svg class="tour-pointer" aria-hidden="true" width="24" height="28" viewBox="0 0 24 28">
       <path d="M2 2 21 15 13 16 17 24 12 26 8 18 2 23Z" fill="#0a4e48" stroke="#fffdf6" stroke-linejoin="round" stroke-width="1.6"/>
     </svg>
   </div>
-  <p id="tourFeedback" role="status"></p>
+  <div id="tourFeedback" role="status" aria-atomic="true">
+    <strong id="tourTerm"></strong>
+    <p id="tourMeaning"></p>
+  </div>
   <div class="tour-actions">
+    <button id="tourPrev" type="button" hidden>Back</button>
     <button id="tourSkip" type="button">Skip tour</button>
     <button id="tourNext" class="tour-primary" type="button">Next <span aria-hidden="true">→</span></button>
   </div>

@@ -17,20 +17,25 @@ try {
   const errors=[],sent=[];
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message);});
-  let down=false;
+  let down=false,holdTour;
   await page.route('**/api/tutor',async route=>{
     const req=route.request();
     if(req.method()==='GET') return route.fulfill({json:{available:true}});
     const body=req.postDataJSON();
     sent.push(body);
     if(down) return route.fulfill({status:503,json:{error:demoMessage}});
+    if (body.context.kind==='tour') {
+      if (holdTour) await holdTour;
+      return route.fulfill({json:{reply:'p(c) tells you how likely each wind direction is before the game picks a headwind or a tailwind for the level.'}});
+    }
     const reply=body.context.kind==='definition'?
       'The posterior is your revised distribution over plausible models after accounting for the outcomes you have seen.':
       'Each arm has its own success probability. With independent priors, a success on arm 1 adds one to its first shape. Its predicted success rate rises from 50% to about 67%. Arm 2 stays at 50%.';
     await route.fulfill({json:{reply}});
   });
   async function shot(name) {
-    if(process.env.SCREENSHOTS==='1') await page.screenshot({path:'docs/'+name+'.png',animations:'disabled'});
+    if(process.env.SCREENSHOTS==='1' || process.env.SCREENSHOTS===name)
+      await page.screenshot({path:'docs/'+name+'.png',animations:'disabled'});
   }
   const open=async(index,mode)=>{
     const s=scenarios[index];
@@ -47,19 +52,55 @@ try {
     const {x,y,width,height}=await locator.boundingBox();
     return [x+width/2,y+height/2];
   };
-  await glyph(0).click();
+  assert.equal(await page.textContent('#tourHeading'),'Click to define a symbol');
+  assert.match(await page.textContent('#tourStep'),/1 of 3/);
+  assert.match(await page.textContent('#tourSource'),/1\.2\.4 Contextual MDPs/);
+  assert.equal(await glyph(0).evaluate(el=>getComputedStyle(el).fontStyle),'normal');
+  assert.equal(await glyph(0).evaluate(el=>getComputedStyle(el).textTransform),'none');
+  for (const [i,definition] of [[0,/hidden wind/],[1,/randomly/],[2,/probability/],[3,/start/],[5,/end/],[4,/hidden wind/]]) {
+    await glyph(i).click();
+    assert.match(await page.textContent('#tourMeaning'),definition);
+  }
   assert.equal(await page.locator('#tourExample [aria-pressed="true"]').count(),2);
-  await page.mouse.move(...await center(glyph(0)));
+  await page.click('#tourNext');
+  assert.match(await page.textContent('#tourStep'),/2 of 3/);
+  assert.equal(await page.textContent('#tourHeading'),'Drag to highlight multiple terms');
+  assert.equal(await page.locator('#tourExample .origin').count(),0);
+  await glyph(1).click();
+  assert.equal(sent.length,0);
+  await page.mouse.move(...await center(glyph(2)));
   await page.mouse.down();
-  await page.mouse.move(...await center(glyph(2)),{steps:8});
+  await page.mouse.move(...await center(glyph(5)),{steps:8});
+  assert.equal(sent.length,0);
   await page.mouse.up();
-  assert.equal(await page.locator('#tourExample .origin').count(),3);
-  assert.match(await page.innerText('#tourFeedback'),/x \+ y/);
+  assert.equal(await page.locator('#tourExample .origin').count(),4);
+  await page.waitForFunction(()=>document.querySelector('#tourMeaning').textContent.includes('tailwind'));
+  assert.match(await page.innerText('#tourFeedback'),/p\(c\)/);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].context.kind,'tour');
+  assert.equal(sent[0].context.selection.latex,'p(c)');
+  assert.equal(sent[0].scenario,'contextual-mdps');
+  assert.equal(sent[0].step,'ctx-draw');
+  assert.equal(sent[0].context.values,undefined);
   await shot('tour');
   await page.click('#tourNext');
   assert.ok(await page.isVisible('#tourScenarios'));
+  assert.match(await page.textContent('#tourScenarios .tour-step'),/3 of 3/);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'roundSelect');
   await page.click('#tourBack');
+  assert.match(await page.textContent('#tourStep'),/2 of 3/);
+  let release;
+  holdTour=new Promise(resolve=>{release=resolve;});
+  const pendingTour=page.waitForRequest(r=>r.url().endsWith('/api/tutor') && r.method()==='POST');
+  await glyph(5).dragTo(glyph(2));
+  await pendingTour;
+  await page.click('#tourPrev');
+  release();
+  holdTour=null;
+  assert.match(await page.textContent('#tourStep'),/1 of 3/);
+  await glyph(3).click();
+  assert.match(await page.textContent('#tourMeaning'),/start of the input/);
+  await page.click('#tourNext');
   await page.click('#tourNext');
   await page.selectOption('#roundSelect',scenarios[5].scenarioId);
   await page.waitForSelector('[data-eq="'+scenarios[5].equations[0].id+'"]',{state:'attached'});
@@ -73,7 +114,7 @@ try {
   await page.click('#tourStart');
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#tourHighlight'));
-  assert.equal(sent.length,0);
+  assert.equal(sent.length,2);
   // A real lesson drag still asks the tutor, even after a practice drag.
   const terms=page.locator('#equations math').first().locator('[data-symbol]');
   await page.mouse.move(...await center(terms.nth(0)));
@@ -130,11 +171,12 @@ try {
   await page.reload({waitUntil:'networkidle'});
   assert.equal(await page.getAttribute('#abstract','aria-pressed'),'true');
   assert.ok(await page.isHidden('#tourHighlight'));
-  // A new tab shares the saved lesson, but should still offer both steps.
+  // A new tab shares the saved lesson, but should still offer all three steps.
   const returning=await context.newPage();
   returning.setDefaultTimeout(5000);
   await returning.goto(origin+'/'+experiment.hash);
   await returning.waitForSelector('#tourHighlight[open]');
+  await returning.click('#tourNext');
   await returning.click('#tourNext');
   assert.ok(await returning.isVisible('#tourScenarios'));
   await returning.click('#tourDone');
@@ -170,7 +212,14 @@ try {
   await page.click('[data-play=bridge]');
   assert.match(await page.innerText('.wind-status'),/Bridge taken/);
   await page.setViewportSize({width:375,height:812});
+  // Clear the previous failure's local cooldown so the tour receives its own hosted 503.
+  await page.reload({waitUntil:'networkidle'});
   await page.click('#tourStart');
+  await page.click('#tourNext');
+  await glyph(2).dragTo(glyph(5));
+  await page.waitForFunction(()=>document.querySelector('#tourMeaning').textContent.includes('unavailable'));
+  assert.equal(sent.at(-1).context.kind,'tour');
+  assert.equal(await page.textContent('#tourMeaning'),demoMessage);
   await page.click('#tourNext');
   const tip=await page.locator('#tourScenarios').boundingBox();
   assert.ok(tip.x>=0 && tip.x+tip.width<=375);

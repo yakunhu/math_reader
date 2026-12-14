@@ -78,6 +78,15 @@ test('server isolates files, limits public requests and handles exhausted or una
   await post({...body,model:'astra'});
   assert.equal(sent.model,'gpt-6.3-astra');
   assert.equal(sent.reasoning.effort,'xhigh');
+  const tour=latex=>post({...body,scenario:'contextual-mdps',step:'ctx-draw',
+    context:{kind:'tour',selection:{latex,chunks:[{from:2,to:5}]}}});
+  assert.equal((await tour('other')).status,400);
+  assert.equal((await tour('c')).status,400);
+  assert.equal((await tour('p(c)')).status,200);
+  const sample=JSON.parse(sent.input);
+  assert.equal(sample.source.id,'murphy-2025-124');
+  assert.match(sample.example,/tailwind or headwind/);
+  assert.equal(sample.selection,'p(c)');
   for(mode of ['timeout','quota','empty']) {
     const response=await post();
     assert.equal(response.status,503);
